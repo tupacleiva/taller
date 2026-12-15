@@ -1,0 +1,2 @@
+# El APK se publica como archivo de la versión (Releases), no dentro del repositorio
+*.apk

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Taller · Gestión — Instructivo</title>
+<style>
+@page{size:letter;margin:16mm 16mm 18mm}
+*{box-sizing:border-box}
+body{margin:0;font:11pt/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#111827}
+h1{font-size:26pt;margin:0;line-height:1.15}
+h2{font-size:16pt;margin:0 0 8px;padding-bottom:6px;border-bottom:3px solid #ea580c;break-after:avoid}
+h3{font-size:12pt;margin:13px 0 4px;break-after:avoid}
+p{margin:6px 0}
+section{break-before:page}
+.portada{break-before:auto;background:#1f2937;color:#fff;border-radius:14px;padding:28px 26px;margin-bottom:18px}
+.portada p{color:#d1d5db;margin:8px 0 0;font-size:12pt}
+.portada .llave{font-size:11pt;color:#fdba74;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px}
+ol,ul{margin:6px 0;padding-left:22px}
+li{margin:5px 0}
+ol.pasos{list-style:none;padding:0;counter-reset:p}
+ol.pasos>li{counter-increment:p;position:relative;padding-left:38px;margin:7px 0;break-inside:avoid}
+ol.pasos>li::before{content:counter(p);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:#ea580c;color:#fff;font-weight:700;text-align:center;line-height:26px;font-size:11pt}
+.nota,.ojo,.ok{border-radius:8px;padding:9px 12px;margin:10px 0;font-size:10.5pt;break-inside:avoid}
+.nota{background:#eff6ff;border-left:4px solid #2563eb}
+.ojo{background:#fef3c7;border-left:4px solid #d97706}
+.ok{background:#dcfce7;border-left:4px solid #16a34a}
+b.ui{background:#f3f4f6;border:1px solid #d1d5db;border-radius:5px;padding:0 5px;font-weight:600;white-space:nowrap}
+code{background:#f3f4f6;border-radius:4px;padding:1px 5px;font-size:10pt}
+.link{color:#c2410c;font-weight:600;word-break:break-all}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:10.5pt;break-inside:avoid}
+th,td{text-align:left;padding:4px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top}
+th{background:#f3f4f6}
+.dos{display:grid;grid-template-columns:1fr 200px;gap:18px;align-items:start}
+.cel{border:6px solid #1f2937;border-radius:18px;overflow:hidden;height:330px}
+.cel img{width:100%;display:block}
+.pie{font-size:9pt;color:#6b7280;text-align:center;margin-top:4px}
+.indice{columns:2;font-size:11pt;padding-left:20px}
+.datos{border:2px dashed #9ca3af;border-radius:10px;padding:12px 14px;margin:12px 0;break-inside:avoid}
+.datos div{border-bottom:1px solid #9ca3af;height:30px;margin-top:6px;font-size:9.5pt;color:#6b7280}
+.p{color:#ca8a04}.v{color:#16a34a}.g{color:#6b7280}.r{color:#b91c1c}
+</style>
+</head>
+<body>
+
+<div class="portada">
+  <p class="llave">Instructivo</p>
+  <h1>Taller · Gestión</h1>
+  <p>Cómo instalar la app, enlazarla con tu cuenta de Google y usarla todos los días.</p>
+</div>
+
+<p>La app sirve para hacer <b>presupuestos y órdenes de trabajo</b>, llevar el <b>historial de cada vehículo por patente</b>, registrar <b>pagos</b> y avisar a los clientes cuando les toca <b>mantención</b>.</p>
+<p>Todo queda guardado en una <b>planilla de Google (Google Sheets) en tu propia cuenta</b>. Si se pierde o se rompe el celular, los datos no se pierden.</p>
+
+<h3>Contenido</h3>
+<ol class="indice">
+  <li>Instalar la app en el celular</li>
+  <li>Enlazar con Google (una sola vez)</li>
+  <li>Conectar la app</li>
+  <li>Uso diario</li>
+  <li>Cambio o pérdida del celular</li>
+  <li>Problemas frecuentes</li>
+</ol>
+
+<div class="nota"><b>Qué necesitas:</b> un celular Android, una cuenta de Google (Gmail) y, solo para la parte 2, un computador durante unos 10 minutos. La parte 2 se hace una única vez.</div>
+
+<h3>Dónde está cada cosa</h3>
+<table>
+  <tr><th>Qué</th><th>Dirección</th></tr>
+  <tr><td>App para instalar (APK)</td><td class="link">github.com/tupacleiva/taller/releases/latest</td></tr>
+  <tr><td>App en el navegador (sin instalar)</td><td class="link">tupacleiva.github.io/taller</td></tr>
+  <tr><td>Código para Google (<code>Code.gs</code>)</td><td class="link">github.com/tupacleiva/taller/blob/main/Code.gs</td></tr>
+</table>
+
+<!-- ================= 1 ================= -->
+<section>
+<h2>1. Instalar la app en el celular</h2>
+<ol class="pasos">
+  <li>En el celular, abre Chrome y entra a <span class="link">github.com/tupacleiva/taller/releases/latest</span></li>
+  <li>Toca el archivo <b class="ui">Taller-1.0.apk</b> para descargarlo y luego ábrelo.</li>
+  <li>Android avisará que la app viene de una fuente desconocida. Toca <b class="ui">Configuración</b>, activa <b class="ui">Permitir desde esta fuente</b> y vuelve atrás.</li>
+  <li>Toca <b class="ui">Instalar</b>. Queda el ícono <b>Taller</b> (una llave naranja) junto a tus otras apps.</li>
+</ol>
+<div class="nota">El aviso de “fuente desconocida” aparece porque la app no se descarga desde Play Store. Es normal.</div>
+<div class="ok"><b>Ya puedes usarla.</b> Recién instalada funciona en <b>“Modo local”</b>: los datos se guardan solo en ese celular. Para que queden respaldados en Google, sigue con las partes 2 y 3.</div>
+
+<h3>Alternativa sin instalar</h3>
+<p>Abre <span class="link">tupacleiva.github.io/taller</span> en Chrome y en el menú <b class="ui">⋮</b> elige <b class="ui">Instalar app</b> o <b class="ui">Agregar a pantalla de inicio</b>. Funciona igual.</p>
+<div class="ojo">Usa <b>una sola</b> de las dos formas. La app instalada y la del navegador guardan sus datos por separado hasta que ambas estén conectadas a Google.</div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section>
+<h2>2. Enlazar con Google (una sola vez)</h2>
+<p>Aquí se crea la planilla donde quedarán los datos. Hazlo en un <b>computador</b>, con la sesión iniciada en <b>tu</b> cuenta de Google.</p>
+
+<h3>A. Crear la planilla</h3>
+<ol class="pasos">
+  <li>Entra a <span class="link">sheets.new</span>. Se abre una planilla en blanco.</li>
+  <li>Arriba a la izquierda, cámbiale el nombre a <b>Taller - Datos</b>.</li>
+</ol>
+
+<h3>B. Pegar el código</h3>
+<ol class="pasos">
+  <li>En la planilla, abre el menú <b class="ui">Extensiones</b> → <b class="ui">Apps Script</b>. Se abre una pestaña nueva.</li>
+  <li>Borra todo el texto que aparece en el editor.</li>
+  <li>En otra pestaña abre <span class="link">github.com/tupacleiva/taller/blob/main/Code.gs</span>, toca el botón de <b>copiar</b> (dos cuadraditos, arriba a la derecha del código) y pégalo en el editor de Apps Script.</li>
+  <li>Busca la línea <code>const PIN = 'CAMBIA-ESTE-PIN';</code> y reemplaza <code>CAMBIA-ESTE-PIN</code> por una clave tuya, dejando las comillas. Ejemplo: <code>const PIN = 'motor4821';</code></li>
+  <li>Guarda con el ícono del disquete 💾.</li>
+</ol>
+<div class="ojo"><b>El PIN es la llave de tus datos.</b> No uses 1234 ni la patente de tu auto. Con letras y números, de 8 o más caracteres.</div>
+
+<h3>C. Crear las pestañas</h3>
+<ol class="pasos">
+  <li>Arriba, en el selector de funciones, elige <b class="ui">setup</b> y presiona <b class="ui">▶ Ejecutar</b>.</li>
+  <li>Google pide permiso: <b class="ui">Revisar permisos</b> → elige tu cuenta.</li>
+  <li>Aparece “Google no ha verificado esta aplicación”. Toca <b class="ui">Configuración avanzada</b> → <b class="ui">Ir a … (no seguro)</b> → <b class="ui">Permitir</b>.</li>
+  <li>Vuelve a la planilla: ahora tiene las pestañas <b>Clientes, Vehiculos, Ordenes, Pagos</b> y <b>Config</b>.</li>
+</ol>
+<div class="nota">El aviso de “no verificada” sale porque el programa lo instalaste tú mismo en tu cuenta. Solo tiene acceso a esa planilla.</div>
+
+<h3>D. Publicar y obtener la dirección</h3>
+<ol class="pasos">
+  <li>En Apps Script, arriba a la derecha: <b class="ui">Implementar</b> → <b class="ui">Nueva implementación</b>.</li>
+  <li>En el engranaje ⚙ junto a “Seleccionar tipo”, elige <b class="ui">Aplicación web</b>.</li>
+  <li>Completa así:
+    <ul>
+      <li>Ejecutar como: <b>Yo</b></li>
+      <li>Quién tiene acceso: <b>Cualquier usuario</b></li>
+    </ul>
+  </li>
+  <li>Presiona <b class="ui">Implementar</b>.</li>
+  <li>Copia la <b>URL de la aplicación web</b>. Es larga y termina en <code>/exec</code>.</li>
+  <li>Envíate esa URL a ti mismo (por correo o WhatsApp) para poder copiarla en el celular.</li>
+</ol>
+<div class="nota">“Cualquier usuario” significa que la dirección responde sin iniciar sesión, pero <b>solo entrega datos a quien tenga el PIN</b>.</div>
+
+<div class="datos">
+  <b>Anota aquí y guarda esta hoja en un lugar seguro</b> (no en el celular):
+  <div>Cuenta de Google:</div>
+  <div>URL /exec:</div>
+  <div>PIN:</div>
+</div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section>
+<h2>3. Conectar la app</h2>
+<ol class="pasos">
+  <li>Abre la app <b>Taller</b> en el celular y toca <b class="ui">⚙️ Ajustes</b> (abajo a la derecha).</li>
+  <li>En <b>Google Sheets</b>, pega la <b>URL</b> que termina en <code>/exec</code> y escribe tu <b>PIN</b>.</li>
+  <li>Toca <b class="ui">Conectar</b>.</li>
+  <li>Si ya habías cargado datos en modo local, la app pregunta si quieres subirlos a la planilla. Responde <b class="ui">Aceptar</b>.</li>
+  <li>Arriba a la derecha debe decir <b class="v">● Sincronizado</b>.</li>
+  <li>En <b>Ajustes</b>, completa los datos de tu taller y toca <b class="ui">Guardar</b>:
+    <ul>
+      <li><b>Nombre, teléfono y dirección:</b> salen en los presupuestos.</li>
+      <li><b>Margen repuestos %:</b> cuánto le sumas al costo de un repuesto. Con 30, un repuesto que te cuesta $10.000 se cobra $13.000.</li>
+      <li><b>Valor hora:</b> lo que cobras por hora de mano de obra.</li>
+      <li><b>Validez presupuesto:</b> días que dura un presupuesto.</li>
+    </ul>
+  </li>
+</ol>
+
+<h3>El indicador de arriba a la derecha</h3>
+<table>
+  <tr><th style="width:36%">Dice</th><th>Significa</th></tr>
+  <tr><td><b class="g">● Modo local</b></td><td>No está conectada a Google. Los datos están solo en el celular.</td></tr>
+  <tr><td><b class="v">● Sincronizado</b></td><td>Todo está guardado en tu planilla.</td></tr>
+  <tr><td><b class="p">● 3 pendientes</b></td><td>Hay cambios que aún no suben (sin señal). Se suben solos cuando vuelve la conexión.</td></tr>
+  <tr><td><b class="r">● PIN incorrecto</b> u otro error</td><td>Revisa la URL y el PIN en Ajustes.</td></tr>
+</table>
+<p>Tocando el indicador se fuerza una sincronización.</p>
+<div class="ok">Puedes trabajar <b>sin señal</b>: la app guarda todo en el celular y lo sube después.</div>
+</section>
+
+<!-- ================= 4 ================= -->
+<section>
+<h2>4. Uso diario</h2>
+<div class="dos">
+<div>
+<h3 style="margin-top:0">Pantalla de inicio</h3>
+<p>Muestra de un vistazo cuántos vehículos hay en el taller, los presupuestos sin respuesta, cuánto te deben y cuánto has cobrado en el mes. Más abajo, los vehículos en trabajo y las mantenciones que vencen en los próximos 30 días.</p>
+<h3>Barra de abajo</h3>
+<ul>
+  <li><b>Inicio:</b> resumen del día.</li>
+  <li><b>Órdenes:</b> todas las órdenes y presupuestos, con buscador y filtros.</li>
+  <li><b>＋ Nueva:</b> crear un presupuesto u orden.</li>
+  <li><b>Vehículos:</b> ficha e historial por patente.</li>
+  <li><b>Ajustes:</b> datos del taller, Google y respaldo.</li>
+</ul>
+</div>
+<div><div class="cel"><img src="pantalla-inicio.png" alt=""></div><div class="pie">Inicio</div></div>
+</div>
+
+<h3>Crear un presupuesto</h3>
+<div class="dos">
+<ol class="pasos">
+  <li>Toca <b class="ui">＋ Nueva</b>.</li>
+  <li>Escribe la <b>patente</b>. Si el vehículo ya vino antes, la app rellena sola la marca, el modelo y el cliente.</li>
+  <li>Completa kilometraje, cliente y teléfono, la <b>falla</b> que reporta el cliente y tu <b>diagnóstico</b>.</li>
+  <li>Con <b class="ui">＋ Repuesto</b> agrega cada repuesto con su <b>costo</b>: el precio de venta se calcula solo con tu margen (puedes cambiarlo a mano).</li>
+  <li>Con <b class="ui">＋ Mano de obra</b> agrega el trabajo y las <b>horas</b>.</li>
+  <li>Toca <b class="ui">Guardar</b>.</li>
+  <li>Toca <b class="ui">WhatsApp</b> para enviarle el presupuesto al cliente, o <b class="ui">PDF</b> para imprimirlo o guardarlo.</li>
+</ol>
+<div><div class="cel"><img src="pantalla-orden-o1.png" alt=""></div><div class="pie">Orden de trabajo</div></div>
+</div>
+<div class="nota">La línea <b>“Ganancia estimada”</b> solo la ves tú: no aparece en el WhatsApp ni en el PDF.</div>
+<div class="ojo">Los cambios de una orden se guardan al tocar <b>Guardar</b>. Si sales sin guardar, la app te avisa.</div>
+
+<h3>Seguir el trabajo: los estados</h3>
+<p>Arriba de cada orden se elige el estado. Cámbialo y toca <b class="ui">Guardar</b>.</p>
+<table>
+  <tr><th style="width:32%">Estado</th><th>Cuándo usarlo</th></tr>
+  <tr><td>Presupuesto</td><td>Enviado al cliente, todavía sin respuesta.</td></tr>
+  <tr><td>Aprobado</td><td>El cliente aceptó; el vehículo espera su turno.</td></tr>
+  <tr><td>En reparación</td><td>Estás trabajando en él.</td></tr>
+  <tr><td>Esperando repuesto</td><td>Detenido hasta que llegue un repuesto.</td></tr>
+  <tr><td>Listo</td><td>Terminado. El WhatsApp avisa que puede retirarlo.</td></tr>
+  <tr><td>Entregado</td><td>El cliente se lo llevó.</td></tr>
+  <tr><td>Rechazado</td><td>El cliente no aceptó el presupuesto.</td></tr>
+</table>
+
+<h3>Registrar pagos</h3>
+<ol class="pasos">
+  <li>Abre la orden y baja hasta <b>Pagos</b>.</li>
+  <li>Escribe el <b>monto</b> (abono o total), elige el <b>medio</b> y toca <b class="ui">Registrar</b>. Con <b class="ui">Saldar total</b> se rellena lo que falta.</li>
+  <li>El <b>saldo</b> pendiente queda en rojo en la orden y se suma en <b>Por cobrar</b> del inicio.</li>
+</ol>
+<p>Los pagos se guardan al instante, sin tocar Guardar.</p>
+
+<h3>Próxima mantención y recordatorios</h3>
+<ol class="pasos">
+  <li>En la orden, en <b>Próxima mantención</b>, usa los botones <b class="ui">+6 meses</b> o <b class="ui">+10.000 km</b> (o escribe la fecha) y guarda.</li>
+  <li>Cuando falten 30 días o menos, el vehículo aparece en <b>Inicio</b>.</li>
+  <li>Toca <b class="ui">WhatsApp recordatorio</b>: se abre el chat del cliente con el mensaje ya escrito.</li>
+</ol>
+
+<h3>Historial de un vehículo</h3>
+<p>En <b class="ui">Vehículos</b>, busca por patente, cliente o marca. La ficha muestra todos los trabajos anteriores y lo que ha gastado, y permite corregir datos, llamar o escribir al dueño y crear una orden nueva para ese vehículo.</p>
+
+<div style="break-inside:avoid"><h3>Ver los datos en el computador</h3>
+<p>Abre la planilla <b>Taller - Datos</b> en Google Sheets. Puedes mirar, filtrar y sumar.</p>
+<div class="ojo"><b>No cambies</b> el orden de las columnas, ni sus títulos, ni la columna <code>id</code>. Para corregir un dato, hazlo desde la app.</div></div>
+</section>
+
+<!-- ================= 5 ================= -->
+<section>
+<h2>5. Cambio o pérdida del celular</h2>
+<p>Si la app decía <b class="v">● Sincronizado</b>, tus datos están en Google y no en el teléfono.</p>
+<ol class="pasos">
+  <li>En el celular nuevo, instala la app (parte 1).</li>
+  <li>Entra a <b class="ui">Ajustes</b>, pega la misma <b>URL /exec</b> y el mismo <b>PIN</b>, y toca <b class="ui">Conectar</b>.</li>
+  <li>Aparecen todas tus órdenes, vehículos, clientes y pagos.</li>
+</ol>
+<div class="ojo"><b>Si te robaron el celular,</b> cambia el PIN para que nadie más entre: en el computador abre la planilla → <b>Extensiones → Apps Script</b>, cambia el PIN en el código y guarda. Luego <b class="ui">Implementar</b> → <b class="ui">Administrar implementaciones</b> → lápiz ✏️ → Versión: <b>Nueva versión</b> → <b class="ui">Implementar</b>. La URL sigue siendo la misma; en el celular nuevo usa el PIN nuevo.</div>
+
+<h3>Respaldo manual</h3>
+<p>En <b class="ui">Ajustes</b> → <b class="ui">Descargar respaldo</b> se guarda un archivo con todos los datos; conviene guardarlo en Google Drive. <b class="ui">Restaurar respaldo</b> lo vuelve a cargar.</p>
+<div class="ojo">En <b>Modo local</b> (sin Google) este respaldo es lo <b>único</b> que protege tus datos. Si pierdes el celular o desinstalas la app sin haberlo descargado, se pierde todo.</div>
+
+<h2 style="margin-top:22px">6. Problemas frecuentes</h2>
+<table style="break-inside:auto">
+  <tr><th style="width:36%">Qué pasa</th><th>Qué hacer</th></tr>
+  <tr><td>“PIN incorrecto”</td><td>El PIN de Ajustes debe ser idéntico al del código, con las mismas mayúsculas y sin espacios.</td></tr>
+  <tr><td>“Configura el PIN en Code.gs”</td><td>Falta cambiar <code>CAMBIA-ESTE-PIN</code> en Apps Script. Cámbialo, guarda y publica una <b>nueva versión</b> (como en el recuadro de arriba).</td></tr>
+  <tr><td>“La URL debe ser la de Apps Script”</td><td>Pegaste otra dirección. La correcta empieza con <code>https://script.google.com/</code> y termina en <code>/exec</code> (no en <code>/dev</code>).</td></tr>
+  <tr><td>“Falta la hoja … (ejecuta setup)”</td><td>Falta el paso C de la parte 2: ejecutar <code>setup</code>.</td></tr>
+  <tr><td>Quedan “pendientes” mucho rato</td><td>Revisa la señal y toca el indicador para reintentar. No desinstales la app mientras haya pendientes.</td></tr>
+  <tr><td>El WhatsApp se abre sin el chat del cliente</td><td>Falta el teléfono del cliente o está mal escrito. Debe ser un celular de 9 dígitos (9 1234 5678).</td></tr>
+  <tr><td>Cambié algo en la planilla y la app no lo muestra</td><td>Toca el indicador de arriba a la derecha para actualizar.</td></tr>
+</table>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2937">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Taller · Gestión</title>
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--mut:#6b7280;--line:#e5e7eb;--acc:#ea580c;--dark:#1f2937;--ok:#16a34a;--warn:#d97706;--bad:#b91c1c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top))}
+header b{font-size:17px}
+.sync{background:transparent;border:1px solid #4b5563;color:#d1d5db;border-radius:20px;padding:5px 10px;font-size:12px}
+main{padding:12px 12px 110px;max-width:720px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;text-decoration:none;color:var(--mut);font-size:20px;padding:7px 0 6px}
+nav a span{display:block;font-size:11px}
+nav a.on{color:var(--acc)}
+nav a.plus{color:#fff}
+nav a.plus i{display:inline-block;background:var(--acc);border-radius:50%;width:40px;height:40px;line-height:40px;font-style:normal;margin-top:-16px;box-shadow:0 2px 6px #0003}
+nav a.plus span{color:var(--mut)}
+h2{font-size:18px;margin:6px 2px 10px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:18px 2px 8px}
+.card{display:block;background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 2px #0000000f;color:inherit;text-decoration:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.muted{color:var(--mut)}.small{font-size:12px}
+.badge{color:#fff;font-size:11px;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.due{color:var(--bad);font-weight:600;font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border-radius:12px;padding:12px;text-decoration:none;color:inherit;box-shadow:0 1px 2px #0000000f}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--mut)}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 0}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:var(--ink);margin-top:3px}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{display:inline-block;border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:600;background:var(--acc);color:#fff;text-decoration:none;text-align:center;cursor:pointer}
+.btn.sec{background:#e5e7eb;color:var(--ink)}
+.btn.wa{background:#16a34a}
+.btn.red{background:#fee2e2;color:var(--bad)}
+.btn.sm{padding:7px 10px;font-size:13px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns .btn{flex:1}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.chip{border:1px solid #d1d5db;background:#fff;border-radius:20px;padding:6px 11px;font-size:13px;white-space:nowrap;color:var(--ink);text-decoration:none}
+.chip.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.item{border:1px solid var(--line);border-left:4px solid #3b82f6;border-radius:8px;padding:8px;margin-bottom:8px}
+.item.mo{border-left-color:var(--acc)}
+.tag{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase}
+.x{border:0;background:none;color:var(--mut);font-size:16px;padding:2px 6px}
+.tot div{display:flex;justify-content:space-between;padding:3px 0}
+.tot .big{font-size:20px;font-weight:700;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
+.tot .int{color:var(--mut);font-size:12px}
+.bar{position:sticky;bottom:64px;background:var(--bg);padding:8px 0;margin-top:6px}
+.info{font-size:12px;padding:6px 8px;border-radius:6px;background:#eff6ff;color:#1e40af;margin-top:6px}
+.info.new{background:#fef3c7;color:#92400e}
+.quick{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--mut);padding:24px 8px}
+.pago{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+body.kb nav{display:none}
+body.kb .bar{position:static}
+body.kb main{padding-bottom:12px}
+#print{display:none}
+@media print{
+  html,body{background:#fff!important}
+  header,main,nav,#toast{display:none!important}
+  #print{display:block;font:12px/1.4 Arial,sans-serif;color:#000;padding:10mm}
+  #print h1{font-size:18px;margin:0}
+  #print table{width:100%;border-collapse:collapse;margin:10px 0}
+  #print th,#print td{border-bottom:1px solid #ccc;padding:5px 4px;text-align:left}
+  #print td.n,#print th.n{text-align:right}
+  #print .head{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
+  #print .tt{width:55%;margin-left:auto}
+  #print .tt div{display:flex;justify-content:space-between;padding:2px 0}
+  #print .tt .big{font-size:15px;font-weight:700;border-top:1px solid #000;margin-top:3px;padding-top:4px}
+}
+</style>
+</head>
+<body>
+<header><b id="tName">Taller</b><button id="sync" class="sync" onclick="pull(true)">● Modo local</button></header>
+<main id="app"></main>
+<nav id="nav">
+  <a href="#inicio" data-r="inicio">🏠<span>Inicio</span></a>
+  <a href="#ordenes" data-r="ordenes">📋<span>Órdenes</span></a>
+  <a href="#orden/nueva" data-r="nueva" class="plus"><i>＋</i><span>Nueva</span></a>
+  <a href="#vehiculos" data-r="vehiculos">🚗<span>Vehículos</span></a>
+  <a href="#ajustes" data-r="ajustes">⚙️<span>Ajustes</span></a>
+</nav>
+<div id="print"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ================= Constantes ================= */
+const ESTADOS = ['Presupuesto','Aprobado','En reparación','Esperando repuesto','Listo','Entregado','Rechazado'];
+const ACTIVOS = ['Aprobado','En reparación','Esperando repuesto','Listo'];
+const SIN_COBRO = ['Presupuesto','Rechazado'];
+const COLOR = {'Presupuesto':'#6b7280','Aprobado':'#2563eb','En reparación':'#ea580c','Esperando repuesto':'#ca8a04','Listo':'#16a34a','Entregado':'#0f766e','Rechazado':'#b91c1c'};
+const MEDIOS = ['Efectivo','Transferencia','Débito/Crédito','Otro'];
+const TABLAS = ['Clientes','Vehiculos','Ordenes','Pagos'];
+const DEF_CFG = {nombre:'Taller mecánico',telefono:'',direccion:'',margen:'30',valor_hora:'20000',iva:'0',validez:'7'};
+
+/* ================= Estado ================= */
+let S = {Clientes:[],Vehiculos:[],Ordenes:[],Pagos:[]};
+let CFG = {...DEF_CFG};
+let CONN = {url:'',pin:''};
+let QUEUE = [];
+let F = null;          // formulario de orden abierto
+let flushing = false;
+let DIRTY = false;     // la orden abierta tiene cambios sin guardar
+const NATIVE = window.TallerNative || null;   // puente de la app Android (ver android/)
+
+/* ================= Utilidades ================= */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => { const s = String(v ?? '').replace(/[^\d-]/g,''); return s && s !== '-' ? parseInt(s,10) : 0; };
+const qty = v => parseFloat(String(v ?? '').replace(',','.')) || 0;
+const fq = n => String(n).replace('.', ',');
+const fmtCLP = new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0});
+const $$ = n => fmtCLP.format(Math.round(n || 0));
+const miles = n => new Intl.NumberFormat('es-CL').format(n || 0);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const hoy = () => iso(new Date());
+const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fdate = s => { if(!s) return ''; const [y,m,d] = String(s).slice(0,10).split('-'); return d ? `${d}-${m}-${y}` : s; };
+const normPat = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const normTel = s => String(s || '').replace(/\D/g,'').slice(-8);
+const diasHasta = s => Math.round((new Date(String(s).slice(0,10)+'T00:00:00') - new Date(hoy()+'T00:00:00')) / 864e5);
+const byId = (t,id) => S[t].find(r => String(r.id) === String(id));
+const vehPorPatente = p => { const n = normPat(p); return n ? S.Vehiculos.find(v => normPat(v.patente) === n) : null; };
+const descVeh = v => [v.marca, v.modelo, v.anio].filter(Boolean).join(' ');
+const LS = {
+  get(k,d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); }
+function waTel(tel){
+  let d = String(tel || '').replace(/\D/g,'');
+  if(d.length === 9 && d[0] === '9') d = '56' + d;
+  else if(d.length === 8) d = '569' + d;
+  return d;
+}
+function abrirFuera(url){ if(NATIVE) NATIVE.open(url); else window.open(url, '_blank'); }
+function abrirWA(tel, txt){ abrirFuera(`https://wa.me/${waTel(tel)}?text=${encodeURIComponent(txt)}`); }
+
+/* ================= Datos ================= */
+function itemsDe(o){ try{ const a = JSON.parse(o.items || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function pagosDe(oid){ return S.Pagos.filter(p => String(p.orden_id) === String(oid)).sort((a,b) => String(a.fecha).localeCompare(String(b.fecha))); }
+function pagado(oid){ return pagosDe(oid).reduce((s,p) => s + num(p.monto), 0); }
+function saldo(o){ return num(o.total) - pagado(o.id); }
+function calc(its, desc, conIva){
+  let rep = 0, mo = 0, costo = 0;
+  its.forEach(i => { const q = qty(i.q), st = q * num(i.p); if(i.t === 'm') mo += st; else { rep += st; costo += q * num(i.c); } });
+  const neto = Math.max(0, Math.round(rep + mo - num(desc)));
+  const iva = conIva ? Math.round(neto * 0.19) : 0;
+  return {rep, mo, costo, neto, iva, total: neto + iva, ganancia: neto - costo};
+}
+function ordenesDeVeh(vid){ return S.Ordenes.filter(o => String(o.vehiculo_id) === String(vid)).sort((a,b) => String(b.fecha).localeCompare(String(a.fecha)) || num(b.numero) - num(a.numero)); }
+function mantenciones(){
+  const out = [];
+  S.Vehiculos.forEach(v => {
+    const last = ordenesDeVeh(v.id).find(o => !SIN_COBRO.includes(o.estado));
+    if(last && last.prox_fecha){ const d = diasHasta(last.prox_fecha); if(d <= 30) out.push({v, o:last, d}); }
+  });
+  return out.sort((a,b) => a.d - b.d);
+}
+
+/* ================= Persistencia y sincronización ================= */
+function persist(){ LS.set('taller_data', {S, CFG}); LS.set('taller_queue', QUEUE); }
+function boot(){
+  const d = LS.get('taller_data', null);
+  if(d){ TABLAS.forEach(t => S[t] = (d.S && d.S[t]) || []); CFG = {...DEF_CFG, ...(d.CFG || {})}; }
+  QUEUE = LS.get('taller_queue', []);
+  CONN = LS.get('taller_conn', {url:'', pin:''});
+}
+function applyLocal(op){
+  if(op.op === 'upsert'){
+    const arr = S[op.sheet], i = arr.findIndex(r => String(r.id) === String(op.row.id));
+    if(i < 0) arr.push({...op.row}); else arr[i] = {...arr[i], ...op.row};
+  } else if(op.op === 'delete'){
+    S[op.sheet] = S[op.sheet].filter(r => String(r.id) !== String(op.id));
+  } else if(op.op === 'config'){
+    Object.assign(CFG, op.row);
+  }
+}
+function commit(ops){
+  ops.forEach(applyLocal);
+  if(CONN.url) QUEUE.push(...ops);
+  persist();
+  flush();
+}
+function setSync(st, msg){
+  const b = $('#sync');
+  const m = {
+    local: ['● Modo local', '#9ca3af'],
+    ok:    ['● Sincronizado', '#4ade80'],
+    pend:  [`● ${QUEUE.length} pendiente${QUEUE.length === 1 ? '' : 's'}`, '#fbbf24'],
+    err:   ['● ' + (msg || 'Error'), '#f87171'],
+    busy:  ['↻ Sincronizando…', '#93c5fd']
+  }[st];
+  b.textContent = m[0]; b.style.color = m[1]; b.style.borderColor = m[1];
+}
+function errMsg(e){ const m = String(e && e.message || e); return /fetch|network|load failed/i.test(m) ? 'Sin conexión' : m; }
+async function api(method, body){
+  let r;
+  if(method === 'GET'){
+    r = await fetch(CONN.url + (CONN.url.includes('?') ? '&' : '?') + 'action=all&token=' + encodeURIComponent(CONN.pin));
+  } else {
+    r = await fetch(CONN.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({token: CONN.pin, ...body})});
+  }
+  const j = await r.json();
+  if(!j.ok) throw new Error(j.error || 'Error del servidor');
+  return j;
+}
+async function flush(){
+  if(!CONN.url){ setSync('local'); return true; }
+  if(!QUEUE.length){ setSync('ok'); return true; }
+  if(flushing) return false;
+  flushing = true; setSync('busy');
+  const batch = QUEUE.slice();
+  try{
+    const res = await api('POST', {ops: batch});
+    QUEUE = QUEUE.slice(batch.length);
+    (res.results || []).forEach(r => { if(r && r.sheet && r.row) applyLocal({op:'upsert', sheet:r.sheet, row:r.row}); });
+    persist();
+    if(F && F.o){ const o = byId('Ordenes', F.o.id); if(o){ F.o.numero = o.numero; const n = $('#onum'); if(n) n.textContent = o.numero; } }
+    setSync(QUEUE.length ? 'pend' : 'ok');
+    flushing = false;
+    if(QUEUE.length) setTimeout(flush, 300);
+    return true;
+  }catch(e){
+    flushing = false;
+    setSync(/PIN|Configura/.test(e.message) ? 'err' : 'pend', errMsg(e));
+    return false;
+  }
+}
+async function pull(manual){
+  if(!CONN.url){ setSync('local'); if(manual) toast('Modo local: configura Google Sheets en Ajustes'); return; }
+  await flush();
+  setSync('busy');
+  try{
+    const d = (await api('GET')).data;
+    TABLAS.forEach(t => S[t] = d[t] || []);
+    CFG = {...DEF_CFG, ...(d.Config || {})};
+    QUEUE.forEach(applyLocal);
+    persist();
+    setSync(QUEUE.length ? 'pend' : 'ok');
+    if(!editando()) render();
+    if(manual) toast('Datos actualizados');
+  }catch(e){
+    setSync(QUEUE.length ? 'pend' : 'err', errMsg(e));
+    if(manual) toast('No se pudo sincronizar: ' + errMsg(e));
+  }
+}
+
+/* ================= Router ================= */
+function ruta(){ return decodeURIComponent((location.hash || '#inicio').slice(1)); }
+function editando(){ return /^(orden|vehiculo)\//.test(ruta()) || ruta() === 'ajustes'; }
+function render(){
+  const [v, a, b] = ruta().split('/');
+  const sel = v === 'orden' && a === 'nueva' ? 'nueva' : ({orden:'ordenes', vehiculo:'vehiculos'}[v] || v);
+  document.querySelectorAll('nav a').forEach(x => x.classList.toggle('on', x.dataset.r === sel));
+  $('#tName').textContent = CFG.nombre || 'Taller';
+  document.title = (CFG.nombre || 'Taller') + ' · Gestión';
+  F = null; DIRTY = false;
+  ({inicio:vInicio, ordenes:vOrdenes, orden:vOrden, vehiculos:vVehiculos, vehiculo:vVehiculo, ajustes:vAjustes}[v] || vInicio)(a, b);
+  window.scrollTo(0, 0);
+}
+let hashOk = location.hash, volviendo = false;
+window.addEventListener('hashchange', () => {
+  if(volviendo){ volviendo = false; return; }
+  if(F && DIRTY && !confirm('Esta orden tiene cambios sin guardar. ¿Salir sin guardar?')){
+    volviendo = true; location.replace(hashOk || '#inicio'); return;   // se queda en el formulario
+  }
+  hashOk = location.hash;
+  render();
+});
+// Cualquier edición del formulario de orden (salvo el monto de un pago, que se guarda al registrarlo)
+document.addEventListener('input', e => { if(F && e.target.closest('#app') && !/^p_/.test(e.target.id)) DIRTY = true; });
+
+/* ================= Vistas: Inicio ================= */
+function cardOrden(o){
+  const v = byId('Vehiculos', o.vehiculo_id) || {}, c = byId('Clientes', o.cliente_id) || {}, sd = saldo(o);
+  return `<a class="card" href="#orden/${esc(o.id)}">
+    <div class="row"><b>${esc(o.patente || v.patente || '—')}</b><span class="badge" style="background:${COLOR[o.estado] || '#6b7280'}">${esc(o.estado)}</span></div>
+    <div class="muted">${esc(descVeh(v))}${c.nombre ? ' · ' + esc(c.nombre) : ''}</div>
+    <div class="muted small">N° ${esc(o.numero || '—')} · ${fdate(o.fecha)}${o.falla ? ' · ' + esc(String(o.falla).slice(0,60)) : ''}</div>
+    <div class="row" style="margin-top:4px"><span>${$$(num(o.total))}</span>${sd > 0 && !SIN_COBRO.includes(o.estado) ? `<span class="due">Saldo ${$$(sd)}</span>` : ''}</div>
+  </a>`;
+}
+function vInicio(){
+  const act = S.Ordenes.filter(o => ACTIVOS.includes(o.estado)).sort((a,b) => ACTIVOS.indexOf(b.estado) - ACTIVOS.indexOf(a.estado) || String(a.fecha).localeCompare(String(b.fecha)));
+  const pres = S.Ordenes.filter(o => o.estado === 'Presupuesto');
+  const porCobrar = S.Ordenes.filter(o => !SIN_COBRO.includes(o.estado) && saldo(o) > 0).reduce((s,o) => s + saldo(o), 0);
+  const mes = hoy().slice(0,7);
+  const cobradoMes = S.Pagos.filter(p => String(p.fecha).startsWith(mes)).reduce((s,p) => s + num(p.monto), 0);
+  const mant = mantenciones();
+  const vacio = !S.Ordenes.length;
+  $('#app').innerHTML = `
+    ${vacio ? `<div class="card"><b>Bienvenido 👋</b><p class="muted">Crea tu primera orden con el botón <b>＋</b>. ${CONN.url ? '' : 'Ahora los datos se guardan solo en este celular; en <a href="#ajustes">Ajustes</a> puedes conectarlo a Google Sheets.'}</p></div>` : ''}
+    <div class="stats">
+      <a class="stat" href="#ordenes/activas"><b>${act.length}</b><span>En el taller</span></a>
+      <a class="stat" href="#ordenes/Presupuesto"><b>${pres.length}</b><span>Presupuestos pendientes</span></a>
+      <a class="stat" href="#ordenes/cobrar"><b style="color:${porCobrar ? 'var(--bad)' : 'inherit'}">${$$(porCobrar)}</b><span>Por cobrar</span></a>
+      <div class="stat"><b>${$$(cobradoMes)}</b><span>Cobrado este mes</span></div>
+    </div>
+    <h3>En el taller</h3>
+    ${act.length ? act.map(cardOrden).join('') : '<div class="empty">No hay vehículos en reparación.</div>'}
+    <h3>Mantenciones próximas (30 días)</h3>
+    ${mant.length ? mant.map(m => {
+      const c = byId('Clientes', m.v.cliente_id) || {};
+      return `<div class="card"><div class="row"><a href="#vehiculo/${esc(m.v.id)}" style="color:inherit"><b>${esc(m.v.patente)}</b> <span class="muted">${esc(descVeh(m.v))}</span></a>
+        <span class="small" style="color:${m.d < 0 ? 'var(--bad)' : 'var(--warn)'}">${m.d < 0 ? 'Vencida hace ' + (-m.d) + ' d' : m.d === 0 ? 'Hoy' : 'En ' + m.d + ' d'}</span></div>
+        <div class="muted small">${esc(c.nombre || 'Sin cliente')} · ${fdate(m.o.prox_fecha)}${m.o.prox_km ? ' o ' + miles(num(m.o.prox_km)) + ' km' : ''}</div>
+        <div class="btns" style="margin-top:8px"><button class="btn wa sm" onclick="recordar('${esc(m.v.id)}')">WhatsApp recordatorio</button></div></div>`;
+    }).join('') : '<div class="empty">Sin mantenciones en los próximos 30 días.</div>'}
+  `;
+}
+function recordar(vid){
+  const v = byId('Vehiculos', vid), c = byId('Clientes', v.cliente_id) || {};
+  const o = ordenesDeVeh(vid).find(x => !SIN_COBRO.includes(x.estado)) || {};
+  const d = diasHasta(o.prox_fecha);
+  const txt = `Hola${c.nombre ? ' ' + c.nombre.split(' ')[0] : ''}, te escribo de ${CFG.nombre}. ` +
+    `A tu ${descVeh(v) || 'vehículo'} patente ${v.patente} ${d < 0 ? 'ya le corresponde' : 'le corresponde'} mantención` +
+    `${o.prox_fecha ? ' (' + fdate(o.prox_fecha) + ')' : ''}${o.prox_km ? ' o a los ' + miles(num(o.prox_km)) + ' km' : ''}. ¿Te agendo una hora?`;
+  abrirWA(c.telefono, txt);
+}
+
+/* ================= Vistas: Órdenes ================= */
+let filtroTxt = '';
+function vOrdenes(filtro){
+  filtro = filtro || 'todas';
+  const chips = [['todas','Todas'],['activas','En taller'],['cobrar','Por cobrar'], ...ESTADOS.map(e => [e,e])];
+  $('#app').innerHTML = `
+    <h2>Órdenes y presupuestos</h2>
+    <input id="q" placeholder="Buscar patente, cliente o falla…" value="${esc(filtroTxt)}" oninput="filtroTxt=this.value;listaOrdenes('${esc(filtro)}')">
+    <div class="chips" style="margin-top:8px">${chips.map(([k,l]) => `<a class="chip ${k === filtro ? 'on' : ''}" href="#ordenes/${encodeURIComponent(k)}">${esc(l)}</a>`).join('')}</div>
+    <div id="lista"></div>`;
+  listaOrdenes(filtro);
+}
+function listaOrdenes(filtro){
+  const q = filtroTxt.trim().toLowerCase(), qp = normPat(filtroTxt);
+  let arr = S.Ordenes.slice();
+  if(filtro === 'activas') arr = arr.filter(o => ACTIVOS.includes(o.estado));
+  else if(filtro === 'cobrar') arr = arr.filter(o => !SIN_COBRO.includes(o.estado) && saldo(o) > 0);
+  else if(ESTADOS.includes(filtro)) arr = arr.filter(o => o.estado === filtro);
+  if(q) arr = arr.filter(o => {
+    const c = byId('Clientes', o.cliente_id) || {}, v = byId('Vehiculos', o.vehiculo_id) || {};
+    return (qp && normPat(o.patente).includes(qp)) || [c.nombre, c.telefono, o.falla, o.diagnostico, descVeh(v), o.numero].join(' ').toLowerCase().includes(q);
+  });
+  arr.sort((a,b) => String(b.fecha).localeCompare(String(a.fecha)) || num(b.numero) - num(a.numero));
+  $('#lista').innerHTML = arr.length ? arr.map(cardOrden).join('') : '<div class="empty">Sin resultados.</div>';
+}
+
+/* ================= Vista: Orden (formulario) ================= */
+function vOrden(id, pat){
+  let o = id && id !== 'nueva' ? byId('Ordenes', id) : null;
+  if(id && id !== 'nueva' && !o){ $('#app').innerHTML = '<div class="empty">Orden no encontrada.</div>'; return; }
+  const nueva = !o;
+  if(nueva) o = {id: uid(), numero:'', fecha: hoy(), estado:'Presupuesto', items:'[]', descuento:'0', iva: CFG.iva === '1' ? '1' : '0', patente: normPat(pat)};
+  const v = byId('Vehiculos', o.vehiculo_id) || vehPorPatente(o.patente) || {};
+  const c = byId('Clientes', o.cliente_id || v.cliente_id) || {};
+  F = {o: {...o}, its: itemsDe(o).map(i => ({...i})), nueva};
+  const conIva = num(o.iva) > 0;
+  $('#app').innerHTML = `
+    <div class="row"><h2>${nueva ? 'Nueva orden' : `Orden N° <span id="onum">${esc(o.numero || '—')}</span>`}</h2>
+      <select id="f_estado" style="width:auto">${ESTADOS.map(e => `<option ${e === o.estado ? 'selected' : ''}>${e}</option>`).join('')}</select></div>
+
+    <div class="card">
+      <div class="grid2">
+        <label>Patente<input id="f_pat" value="${esc(o.patente || v.patente || '')}" autocapitalize="characters" placeholder="ABCD12" onchange="onPat(this)"></label>
+        <label>Kilometraje<input id="f_km" inputmode="numeric" value="${esc(o.km || '')}" placeholder="${v.km ? 'Último: ' + miles(num(v.km)) : ''}"></label>
+      </div>
+      <div id="patinfo"></div>
+      <div class="grid3">
+        <label>Marca<input id="f_marca" value="${esc(v.marca || '')}"></label>
+        <label>Modelo<input id="f_modelo" value="${esc(v.modelo || '')}"></label>
+        <label>Año<input id="f_anio" inputmode="numeric" value="${esc(v.anio || '')}"></label>
+      </div>
+      <div class="grid2">
+        <label>Cliente<input id="f_nom" value="${esc(c.nombre || '')}"></label>
+        <label>Teléfono<input id="f_tel" type="tel" value="${esc(c.telefono || '')}" placeholder="9 1234 5678"></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>Fecha<input id="f_fecha" type="date" value="${esc(String(o.fecha || hoy()).slice(0,10))}"></label>
+      <label>Falla que reporta el cliente<textarea id="f_falla">${esc(o.falla || '')}</textarea></label>
+      <label>Diagnóstico / trabajo a realizar<textarea id="f_diag">${esc(o.diagnostico || '')}</textarea></label>
+    </div>
+
+    <h3>Repuestos y mano de obra</h3>
+    <div class="card">
+      <div id="items"></div>
+      <div class="btns"><button class="btn sec sm" onclick="addItem('r')">＋ Repuesto</button><button class="btn sec sm" onclick="addItem('m')">＋ Mano de obra</button></div>
+      <div class="grid2" style="margin-top:6px">
+        <label>Descuento ($)<input id="f_desc" inputmode="numeric" value="${num(o.descuento) || ''}" oninput="renderTot()"></label>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:22px"><input id="f_iva" type="checkbox" style="width:auto;margin:0" ${conIva ? 'checked' : ''} onchange="renderTot()"> Agregar IVA 19%</label>
+      </div>
+      <div id="tot" class="tot" style="margin-top:8px"></div>
+    </div>
+
+    ${nueva ? '' : `<h3>Pagos</h3><div class="card"><div id="pagos"></div>
+      <div class="grid3" style="align-items:end">
+        <label>Monto<input id="p_monto" inputmode="numeric"></label>
+        <label>Medio<select id="p_medio">${MEDIOS.map(m => `<option>${m}</option>`).join('')}</select></label>
+        <button class="btn sm" onclick="addPago()">Registrar</button>
+      </div>
+      <button class="btn sec sm" style="margin-top:8px" onclick="$('#p_monto').value=Math.max(0,totalForm()-pagado(F.o.id))">Saldar total</button>
+    </div>`}
+
+    <h3>Próxima mantención</h3>
+    <div class="card">
+      <div class="grid2">
+        <label>Fecha<input id="f_pfecha" type="date" value="${esc(o.prox_fecha || '')}"></label>
+        <label>Kilometraje<input id="f_pkm" inputmode="numeric" value="${esc(o.prox_km || '')}"></label>
+      </div>
+      <div class="quick">
+        <button class="btn sec sm" onclick="proxMeses(3)">+3 meses</button><button class="btn sec sm" onclick="proxMeses(6)">+6 meses</button>
+        <button class="btn sec sm" onclick="proxKm(5000)">+5.000 km</button><button class="btn sec sm" onclick="proxKm(10000)">+10.000 km</button>
+      </div>
+      <label>Notas internas<textarea id="f_notas">${esc(o.notas || '')}</textarea></label>
+    </div>
+
+    <div class="bar">
+      <div class="btns"><button class="btn" onclick="guardarOrden()">Guardar</button>
+        <button class="btn wa" onclick="waOrden()">WhatsApp</button>
+        <button class="btn sec" onclick="imprimirOrden()">PDF</button></div>
+      ${nueva ? '' : '<div class="btns" style="margin-top:8px"><button class="btn red sm" onclick="borrarOrden()">Eliminar orden</button></div>'}
+    </div>`;
+  infoPat();
+  renderItems();
+  if(!nueva) renderPagos();
+}
+function infoPat(){
+  const el = $('#patinfo'); if(!el) return;
+  const pat = normPat($('#f_pat').value);
+  if(!pat){ el.innerHTML = ''; return; }
+  const v = vehPorPatente(pat);
+  if(v){
+    const n = ordenesDeVeh(v.id).filter(o => !F || o.id !== F.o.id).length;
+    el.innerHTML = `<div class="info">Vehículo registrado · ${n} trabajo${n === 1 ? '' : 's'} anterior${n === 1 ? '' : 'es'} · <a href="#vehiculo/${esc(v.id)}">ver ficha</a></div>`;
+  } else el.innerHTML = '<div class="info new">Vehículo nuevo: se registrará al guardar.</div>';
+}
+function onPat(el){
+  el.value = normPat(el.value);
+  const v = vehPorPatente(el.value);
+  if(v){
+    const c = byId('Clientes', v.cliente_id) || {};
+    $('#f_marca').value = v.marca || ''; $('#f_modelo').value = v.modelo || ''; $('#f_anio').value = v.anio || '';
+    $('#f_nom').value = c.nombre || ''; $('#f_tel').value = c.telefono || '';
+    if(v.km) $('#f_km').placeholder = 'Último: ' + miles(num(v.km));
+  }
+  infoPat();
+}
+function addItem(t){
+  F.its.push(t === 'm' ? {t:'m', d:'', q:'1', c:'', p: String(num(CFG.valor_hora) || '')} : {t:'r', d:'', q:'1', c:'', p:''});
+  DIRTY = true;
+  renderItems();
+  const last = [...document.querySelectorAll('#items .item')].pop();
+  if(last) last.querySelector('input').focus();
+}
+function delItem(i){ F.its.splice(i, 1); DIRTY = true; renderItems(); }
+function setItem(i, k, v){
+  const it = F.its[i]; it[k] = v;
+  if(k === 'p') it.pm = true;  // precio editado a mano: el costo ya no lo pisa
+  if(k === 'c' && !it.pm){
+    const p = Math.round(num(v) * (1 + num(CFG.margen) / 100) / 100) * 100;
+    it.p = p ? String(p) : ''; const el = $('#ip' + i); if(el) el.value = it.p;
+  }
+  const st = $('#st' + i); if(st) st.textContent = $$(qty(it.q) * num(it.p));
+  renderTot();
+}
+function renderItems(){
+  $('#items').innerHTML = F.its.length ? F.its.map((it, i) => `
+    <div class="item ${it.t === 'm' ? 'mo' : ''}">
+      <div class="row"><span class="tag">${it.t === 'm' ? 'Mano de obra' : 'Repuesto'}</span><span><span id="st${i}" class="small">${$$(qty(it.q) * num(it.p))}</span><button class="x" onclick="delItem(${i})">✕</button></span></div>
+      <input placeholder="${it.t === 'm' ? 'Ej: cambio de pastillas y rectificado' : 'Ej: pastillas de freno delanteras'}" value="${esc(it.d)}" oninput="setItem(${i},'d',this.value)">
+      <div class="${it.t === 'm' ? 'grid2' : 'grid3'}">
+        <label>${it.t === 'm' ? 'Horas' : 'Cantidad'}<input inputmode="decimal" value="${esc(it.q)}" oninput="setItem(${i},'q',this.value)"></label>
+        ${it.t === 'm' ? '' : `<label>Costo c/u<input inputmode="numeric" value="${esc(it.c)}" oninput="setItem(${i},'c',this.value)"></label>`}
+        <label>${it.t === 'm' ? 'Valor hora' : 'Precio c/u'}<input id="ip${i}" inputmode="numeric" value="${esc(it.p)}" oninput="setItem(${i},'p',this.value)"></label>
+      </div>
+    </div>`).join('') : '<p class="muted small" style="margin-top:0">Agrega repuestos (con su costo, el precio se calcula con tu margen de ' + esc(CFG.margen) + '%) y mano de obra.</p>';
+  renderTot();
+}
+function totalForm(){ return calc(F.its, $('#f_desc').value, $('#f_iva').checked).total; }
+function renderTot(){
+  if(!F || !$('#tot')) return;
+  const t = calc(F.its, $('#f_desc').value, $('#f_iva').checked);
+  const pg = F.nueva ? 0 : pagado(F.o.id);
+  $('#tot').innerHTML = `
+    <div><span>Repuestos</span><span>${$$(t.rep)}</span></div>
+    <div><span>Mano de obra</span><span>${$$(t.mo)}</span></div>
+    ${num($('#f_desc').value) ? `<div><span>Descuento</span><span>−${$$(num($('#f_desc').value))}</span></div>` : ''}
+    ${t.iva ? `<div><span>IVA 19%</span><span>${$$(t.iva)}</span></div>` : ''}
+    <div class="big"><span>Total</span><span>${$$(t.total)}</span></div>
+    ${pg ? `<div><span>Pagado</span><span>${$$(pg)}</span></div><div style="font-weight:700;color:${t.total - pg > 0 ? 'var(--bad)' : 'var(--ok)'}"><span>Saldo</span><span>${$$(t.total - pg)}</span></div>` : ''}
+    <div class="int"><span>Ganancia estimada (solo tú la ves)</span><span>${$$(t.ganancia)}</span></div>`;
+}
+function renderPagos(){
+  const ps = pagosDe(F.o.id);
+  $('#pagos').innerHTML = ps.length ? ps.map(p => `<div class="pago"><span>${fdate(p.fecha)} · ${esc(p.medio)}</span><span><b>${$$(num(p.monto))}</b><button class="x" onclick="borrarPago('${esc(p.id)}')">✕</button></span></div>`).join('') : '<p class="muted small" style="margin-top:0">Sin pagos registrados.</p>';
+}
+function addPago(){
+  const m = num($('#p_monto').value);
+  if(!m){ toast('Ingresa el monto'); return; }
+  commit([{op:'upsert', sheet:'Pagos', row:{id: uid(), orden_id: F.o.id, fecha: hoy(), monto: String(m), medio: $('#p_medio').value, nota:''}}]);
+  $('#p_monto').value = '';
+  renderPagos(); renderTot(); toast('Pago registrado');
+}
+function borrarPago(id){ if(!confirm('¿Eliminar este pago?')) return; commit([{op:'delete', sheet:'Pagos', id}]); renderPagos(); renderTot(); }
+function proxMeses(n){ const d = new Date(); d.setMonth(d.getMonth() + n); $('#f_pfecha').value = iso(d); DIRTY = true; }
+function proxKm(n){ const k = num($('#f_km').value); if(!k){ toast('Primero ingresa el kilometraje actual'); return; } $('#f_pkm').value = k + n; DIRTY = true; }
+
+function leerForm(){
+  const g = id => ($('#' + id) ? $('#' + id).value : '').trim();
+  const its = F.its.filter(i => String(i.d).trim() || num(i.p)).map(({t,d,q,c,p}) => ({t, d: String(d).trim(), q, c, p}));
+  const t = calc(its, g('f_desc'), $('#f_iva').checked);
+  return {g, its, t, pat: normPat(g('f_pat'))};
+}
+function guardarOrden(){
+  const {g, its, t, pat} = leerForm();
+  if(!pat){ toast('Ingresa la patente'); $('#f_pat').focus(); return; }
+  const ops = [];
+  let v = vehPorPatente(pat);
+  let c = v ? byId('Clientes', v.cliente_id) : null;
+  const nom = g('f_nom'), tel = g('f_tel');
+  if(!c && normTel(tel)) c = S.Clientes.find(x => normTel(x.telefono) === normTel(tel)) || null;
+  if(!c && (nom || tel)) c = {id: uid()};
+  if(c){ c = {...c, nombre: nom || c.nombre || '', telefono: tel || c.telefono || ''}; ops.push({op:'upsert', sheet:'Clientes', row:c}); }
+  v = {...(v || {id: uid()}), patente: pat, marca: g('f_marca'), modelo: g('f_modelo'), anio: g('f_anio'), cliente_id: c ? c.id : (v && v.cliente_id) || ''};
+  const km = num(g('f_km')); if(km > num(v.km)) v.km = String(km);
+  ops.push({op:'upsert', sheet:'Vehiculos', row:v});
+  const o = {...F.o, patente: pat, vehiculo_id: v.id, cliente_id: c ? c.id : '', fecha: g('f_fecha') || hoy(), estado: g('f_estado'),
+    km: km ? String(km) : '', falla: g('f_falla'), diagnostico: g('f_diag'), items: JSON.stringify(its), mano_obra: String(t.mo),
+    descuento: String(num(g('f_desc'))), iva: String(t.iva), total: String(t.total), prox_km: num(g('f_pkm')) ? String(num(g('f_pkm'))) : '',
+    prox_fecha: g('f_pfecha'), notas: g('f_notas')};
+  if(!o.numero) o.numero = String(S.Ordenes.reduce((m, x) => Math.max(m, num(x.numero)), 0) + 1);
+  if(o.estado === 'Entregado' && !o.entrega) o.entrega = hoy();
+  ops.push({op:'upsert', sheet:'Ordenes', row:o});
+  commit(ops);
+  DIRTY = false;
+  toast('Orden guardada');
+  if(F.nueva) location.hash = '#orden/' + o.id;
+  else { F.o = o; infoPat(); }
+}
+function borrarOrden(){
+  if(!confirm('¿Eliminar esta orden y sus pagos? No se puede deshacer.')) return;
+  commit([...pagosDe(F.o.id).map(p => ({op:'delete', sheet:'Pagos', id:p.id})), {op:'delete', sheet:'Ordenes', id:F.o.id}]);
+  DIRTY = false; toast('Orden eliminada'); location.hash = '#ordenes';
+}
+function waOrden(){
+  const {g, its, t, pat} = leerForm();
+  const estado = g('f_estado'), pg = F.nueva ? 0 : pagado(F.o.id);
+  const veh = [g('f_marca'), g('f_modelo'), g('f_anio')].filter(Boolean).join(' ');
+  const L = [`*${CFG.nombre}*`, `${estado === 'Presupuesto' ? 'Presupuesto' : 'Orden de trabajo'}${F.o.numero ? ' N° ' + F.o.numero : ''} · ${fdate(g('f_fecha') || hoy())}`,
+    `Vehículo: ${pat}${veh ? ' · ' + veh : ''}${num(g('f_km')) ? ' · ' + miles(num(g('f_km'))) + ' km' : ''}`];
+  if(g('f_diag') || g('f_falla')) L.push('', g('f_diag') || g('f_falla'));
+  if(its.length){ L.push(''); its.forEach(i => L.push(`• ${i.d || (i.t === 'm' ? 'Mano de obra' : 'Repuesto')}${qty(i.q) !== 1 ? ` (${i.t === 'm' ? fq(qty(i.q)) + ' h' : 'x' + fq(qty(i.q))})` : ''}: ${$$(qty(i.q) * num(i.p))}`)); }
+  L.push('');
+  if(num(g('f_desc'))) L.push(`Descuento: −${$$(num(g('f_desc')))}`);
+  if(t.iva) L.push(`IVA 19%: ${$$(t.iva)}`);
+  L.push(`*Total: ${$$(t.total)}*`);
+  if(pg) L.push(`Pagado: ${$$(pg)}`, `*Saldo: ${$$(t.total - pg)}*`);
+  if(estado === 'Listo') L.push('', '✅ Tu vehículo está listo para retiro.');
+  if(estado === 'Presupuesto' && num(CFG.validez)) L.push('', `Presupuesto válido por ${num(CFG.validez)} días.`);
+  abrirWA(g('f_tel'), L.join('\n'));
+}
+function imprimirOrden(){
+  const {g, its, t, pat} = leerForm();
+  const estado = g('f_estado'), pg = F.nueva ? 0 : pagado(F.o.id);
+  $('#print').innerHTML = `
+    <div class="head"><div><h1>${esc(CFG.nombre)}</h1><div>${esc(CFG.direccion)}</div><div>${esc(CFG.telefono)}</div></div>
+      <div style="text-align:right"><b>${estado === 'Presupuesto' ? 'PRESUPUESTO' : 'ORDEN DE TRABAJO'}${F.o.numero ? ' N° ' + esc(F.o.numero) : ''}</b><div>Fecha: ${fdate(g('f_fecha') || hoy())}</div><div>Estado: ${esc(estado)}</div></div></div>
+    <div><b>Cliente:</b> ${esc(g('f_nom'))} ${g('f_tel') ? '· ' + esc(g('f_tel')) : ''}</div>
+    <div><b>Vehículo:</b> ${esc(pat)} · ${esc([g('f_marca'), g('f_modelo'), g('f_anio')].filter(Boolean).join(' '))}${num(g('f_km')) ? ' · ' + miles(num(g('f_km'))) + ' km' : ''}</div>
+    ${g('f_falla') ? `<div style="margin-top:6px"><b>Falla reportada:</b> ${esc(g('f_falla'))}</div>` : ''}
+    ${g('f_diag') ? `<div><b>Trabajo:</b> ${esc(g('f_diag'))}</div>` : ''}
+    <table><thead><tr><th>Descripción</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Subtotal</th></tr></thead><tbody>
+      ${its.map(i => `<tr><td>${esc(i.d || (i.t === 'm' ? 'Mano de obra' : 'Repuesto'))}${i.t === 'm' ? ' <i>(mano de obra)</i>' : ''}</td><td class="n">${fq(qty(i.q))}${i.t === 'm' ? ' h' : ''}</td><td class="n">${$$(num(i.p))}</td><td class="n">${$$(qty(i.q) * num(i.p))}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="tt">
+      <div><span>Repuestos</span><span>${$$(t.rep)}</span></div><div><span>Mano de obra</span><span>${$$(t.mo)}</span></div>
+      ${num(g('f_desc')) ? `<div><span>Descuento</span><span>−${$$(num(g('f_desc')))}</span></div>` : ''}
+      ${t.iva ? `<div><span>IVA 19%</span><span>${$$(t.iva)}</span></div>` : ''}
+      <div class="big"><span>TOTAL</span><span>${$$(t.total)}</span></div>
+      ${pg ? `<div><span>Pagado</span><span>${$$(pg)}</span></div><div><b>Saldo</b><b>${$$(t.total - pg)}</b></div>` : ''}
+    </div>
+    ${g('f_pfecha') || num(g('f_pkm')) ? `<p><b>Próxima mantención:</b> ${fdate(g('f_pfecha'))}${num(g('f_pkm')) ? ' o ' + miles(num(g('f_pkm'))) + ' km' : ''}</p>` : ''}
+    ${estado === 'Presupuesto' && num(CFG.validez) ? `<p>Presupuesto válido por ${num(CFG.validez)} días.</p>` : ''}`;
+  // El título pasa a ser el nombre del PDF
+  const titulo = `${estado === 'Presupuesto' ? 'Presupuesto' : 'Orden'}${F.o.numero ? ' ' + F.o.numero : ''} ${pat}`.trim();
+  if(NATIVE){ NATIVE.print(titulo); return; }
+  const antes = document.title; document.title = titulo;
+  window.print();
+  document.title = antes;
+}
+
+/* ================= Vistas: Vehículos ================= */
+let filtroVeh = '';
+function vVehiculos(){
+  $('#app').innerHTML = `<h2>Vehículos y clientes</h2>
+    <input placeholder="Buscar patente, cliente, marca…" value="${esc(filtroVeh)}" oninput="filtroVeh=this.value;listaVeh()">
+    <div id="lista" style="margin-top:10px"></div>`;
+  listaVeh();
+}
+function listaVeh(){
+  const q = filtroVeh.trim().toLowerCase(), qp = normPat(filtroVeh);
+  const arr = S.Vehiculos.map(v => ({v, c: byId('Clientes', v.cliente_id) || {}, os: ordenesDeVeh(v.id)}))
+    .filter(x => !q || (qp && normPat(x.v.patente).includes(qp)) || [x.c.nombre, x.c.telefono, descVeh(x.v)].join(' ').toLowerCase().includes(q))
+    .sort((a,b) => String((b.os[0] || {}).fecha || '').localeCompare(String((a.os[0] || {}).fecha || '')));
+  $('#lista').innerHTML = arr.length ? arr.map(x => `<a class="card" href="#vehiculo/${esc(x.v.id)}">
+      <div class="row"><b>${esc(x.v.patente)}</b><span class="muted small">${x.os.length} trabajo${x.os.length === 1 ? '' : 's'}</span></div>
+      <div class="muted">${esc(descVeh(x.v))}${x.c.nombre ? ' · ' + esc(x.c.nombre) : ''}</div>
+      ${x.os[0] ? `<div class="muted small">Último: ${fdate(x.os[0].fecha)} · ${esc(String(x.os[0].diagnostico || x.os[0].falla || '').slice(0,50))}</div>` : ''}
+    </a>`).join('') : `<div class="empty">${S.Vehiculos.length ? 'Sin resultados.' : 'Los vehículos se registran al crear su primera orden.'}</div>`;
+}
+function vVehiculo(id){
+  const v = byId('Vehiculos', id);
+  if(!v){ $('#app').innerHTML = '<div class="empty">Vehículo no encontrado.</div>'; return; }
+  const c = byId('Clientes', v.cliente_id) || {};
+  const os = ordenesDeVeh(v.id);
+  const gastado = os.filter(o => !SIN_COBRO.includes(o.estado)).reduce((s,o) => s + num(o.total), 0);
+  $('#app').innerHTML = `
+    <div class="row"><h2>${esc(v.patente)}</h2><a class="btn sm" href="#orden/nueva/${encodeURIComponent(v.patente)}">＋ Nueva orden</a></div>
+    <div class="card">
+      <div class="grid3"><label>Patente<input id="v_pat" value="${esc(v.patente)}"></label><label>Marca<input id="v_marca" value="${esc(v.marca)}"></label><label>Modelo<input id="v_modelo" value="${esc(v.modelo)}"></label></div>
+      <div class="grid3"><label>Año<input id="v_anio" inputmode="numeric" value="${esc(v.anio)}"></label><label>Motor<input id="v_motor" value="${esc(v.motor)}" placeholder="1.6 bencina"></label><label>Km<input id="v_km" inputmode="numeric" value="${esc(v.km)}"></label></div>
+      <label>VIN / chasis<input id="v_vin" value="${esc(v.vin)}"></label>
+      <label>Notas del vehículo<textarea id="v_notas">${esc(v.notas)}</textarea></label>
+    </div>
+    <h3>Dueño</h3>
+    <div class="card">
+      <div class="grid2"><label>Nombre<input id="c_nom" value="${esc(c.nombre)}"></label><label>Teléfono<input id="c_tel" type="tel" value="${esc(c.telefono)}"></label></div>
+      <label>Email<input id="c_email" type="email" value="${esc(c.email)}"></label>
+      ${c.telefono ? `<div class="btns" style="margin-top:8px"><button class="btn wa sm" onclick="waCliente('${esc(v.id)}')">WhatsApp</button><a class="btn sec sm" href="tel:${esc(c.telefono)}">Llamar</a></div>` : ''}
+    </div>
+    <div class="btns"><button class="btn" onclick="guardarVeh('${esc(v.id)}')">Guardar cambios</button></div>
+    <h3>Historial · ${os.length} trabajo${os.length === 1 ? '' : 's'} · ${$$(gastado)}</h3>
+    ${os.length ? os.map(cardOrden).join('') : '<div class="empty">Sin trabajos.</div>'}
+    ${os.length ? '' : `<button class="btn red sm" onclick="borrarVeh('${esc(v.id)}')">Eliminar vehículo</button>`}`;
+}
+function waCliente(vid){
+  const v = byId('Vehiculos', vid), c = byId('Clientes', v.cliente_id) || {};
+  abrirWA(c.telefono, `Hola${c.nombre ? ' ' + String(c.nombre).split(' ')[0] : ''}, te escribo de ${CFG.nombre}.`);
+}
+function guardarVeh(id){
+  const g = k => $('#' + k).value.trim();
+  const v = byId('Vehiculos', id), pat = normPat(g('v_pat'));
+  if(!pat){ toast('La patente no puede quedar vacía'); return; }
+  const otro = vehPorPatente(pat); if(otro && otro.id !== id){ toast('Ya existe otro vehículo con esa patente'); return; }
+  const ops = [];
+  let c = byId('Clientes', v.cliente_id);
+  if(!c && (g('c_nom') || g('c_tel'))) c = {id: uid()};
+  if(c){ c = {...c, nombre: g('c_nom'), telefono: g('c_tel'), email: g('c_email')}; ops.push({op:'upsert', sheet:'Clientes', row:c}); }
+  ops.push({op:'upsert', sheet:'Vehiculos', row:{...v, patente: pat, marca: g('v_marca'), modelo: g('v_modelo'), anio: g('v_anio'), motor: g('v_motor'), km: g('v_km'), vin: g('v_vin'), notas: g('v_notas'), cliente_id: c ? c.id : ''}});
+  if(pat !== normPat(v.patente)) ordenesDeVeh(id).forEach(o => ops.push({op:'upsert', sheet:'Ordenes', row:{...o, patente: pat}}));
+  commit(ops); toast('Guardado'); render();
+}
+function borrarVeh(id){ if(!confirm('¿Eliminar este vehículo?')) return; commit([{op:'delete', sheet:'Vehiculos', id}]); location.hash = '#vehiculos'; }
+
+/* ================= Vista: Ajustes ================= */
+function vAjustes(){
+  $('#app').innerHTML = `
+    <h2>Ajustes</h2>
+    <h3>Datos del taller</h3>
+    <div class="card">
+      <label>Nombre del taller<input id="a_nombre" value="${esc(CFG.nombre)}"></label>
+      <div class="grid2"><label>Teléfono<input id="a_tel" value="${esc(CFG.telefono)}"></label><label>Dirección / comuna<input id="a_dir" value="${esc(CFG.direccion)}"></label></div>
+      <div class="grid3">
+        <label>Margen repuestos %<input id="a_margen" inputmode="numeric" value="${esc(CFG.margen)}"></label>
+        <label>Valor hora $<input id="a_hora" inputmode="numeric" value="${esc(CFG.valor_hora)}"></label>
+        <label>Validez presup. (días)<input id="a_val" inputmode="numeric" value="${esc(CFG.validez)}"></label>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px"><input id="a_iva" type="checkbox" style="width:auto;margin:0" ${CFG.iva === '1' ? 'checked' : ''}> Agregar IVA 19% por defecto en órdenes nuevas</label>
+      <div class="btns" style="margin-top:10px"><button class="btn" onclick="guardarCfg()">Guardar</button></div>
+    </div>
+    <h3>Google Sheets</h3>
+    <div class="card">
+      <p class="muted small" style="margin-top:0">${CONN.url ? 'Conectado. Los cambios se guardan en tu planilla; si no hay señal quedan pendientes y se suben solos.' : 'Sin conectar: los datos viven solo en este celular. Pega la URL de la aplicación web de Apps Script y el PIN.'}</p>
+      <label>URL de la aplicación web<input id="c_url" value="${esc(CONN.url)}" placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <label>PIN<input id="c_pin" type="password" value="${esc(CONN.pin)}"></label>
+      <div class="btns" style="margin-top:10px"><button class="btn" onclick="conectar()">${CONN.url ? 'Guardar y sincronizar' : 'Conectar'}</button>
+        ${CONN.url ? '<button class="btn sec" onclick="desconectar()">Desconectar</button>' : ''}</div>
+    </div>
+    <h3>Respaldo</h3>
+    <div class="card">
+      <div class="btns"><button class="btn sec" onclick="exportar()">Descargar respaldo</button><button class="btn sec" onclick="$('#imp').click()">Restaurar respaldo</button></div>
+      <input id="imp" type="file" accept=".json,application/json" style="display:none" onchange="importar(this.files[0])">
+      <p class="muted small">${S.Ordenes.length} órdenes · ${S.Vehiculos.length} vehículos · ${S.Clientes.length} clientes · ${S.Pagos.length} pagos</p>
+    </div>`;
+}
+function guardarCfg(){
+  const g = k => $('#' + k).value.trim();
+  commit([{op:'config', row:{nombre: g('a_nombre') || 'Taller mecánico', telefono: g('a_tel'), direccion: g('a_dir'), margen: String(num(g('a_margen'))),
+    valor_hora: String(num(g('a_hora'))), validez: String(num(g('a_val'))), iva: $('#a_iva').checked ? '1' : '0'}}]);
+  $('#tName').textContent = CFG.nombre; toast('Ajustes guardados');
+}
+async function conectar(){
+  const url = $('#c_url').value.trim(), pin = $('#c_pin').value.trim();
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){ toast('La URL debe ser la de Apps Script (…/exec)'); return; }
+  const antes = !CONN.url;
+  CONN = {url, pin}; LS.set('taller_conn', CONN);
+  setSync('busy');
+  try{
+    const d = (await api('GET')).data;
+    const remotoVacio = TABLAS.every(t => !(d[t] || []).length);
+    const nLocal = TABLAS.reduce((s,t) => s + S[t].length, 0);
+    if(antes && remotoVacio && nLocal && confirm(`La planilla está vacía. ¿Subir los ${nLocal} registros que tienes en este celular?`)){
+      TABLAS.forEach(t => S[t].forEach(row => QUEUE.push({op:'upsert', sheet:t, row})));
+      QUEUE.push({op:'config', row:{...CFG}});
+      persist();
+    }
+    await pull();
+    toast('Conectado a Google Sheets'); render();
+  }catch(e){
+    setSync('err', errMsg(e)); toast('No se pudo conectar: ' + errMsg(e));
+  }
+}
+function desconectar(){
+  if(QUEUE.length && !confirm(`Hay ${QUEUE.length} cambios sin subir. ¿Desconectar igual?`)) return;
+  CONN = {url:'', pin:''}; QUEUE = []; LS.set('taller_conn', CONN); persist(); setSync('local'); render();
+}
+function exportar(){
+  const json = JSON.stringify({version:1, fecha: new Date().toISOString(), S, CFG}, null, 1), nombre = 'respaldo-taller-' + hoy() + '.json';
+  if(NATIVE){ NATIVE.save(nombre, json); return; }
+  const blob = new Blob([json], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function importar(file){
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const d = JSON.parse(r.result);
+      if(!d.S || !Array.isArray(d.S.Ordenes)) throw new Error('Archivo no válido');
+      if(!confirm('Esto agrega/actualiza los registros del respaldo. ¿Continuar?')) return;
+      const ops = [];
+      TABLAS.forEach(t => (d.S[t] || []).forEach(row => ops.push({op:'upsert', sheet:t, row})));
+      if(d.CFG) ops.push({op:'config', row:d.CFG});
+      commit(ops); toast('Respaldo restaurado'); render();
+    }catch(e){ toast('Error: ' + e.message); }
+  };
+  r.readAsText(file);
+}
+
+/* ================= Inicio ================= */
+boot();
+render();
+pull();
+window.addEventListener('online', () => pull());
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && !editando()) pull(); });
+// Con el teclado abierto (la ventana se achica) se oculta la barra inferior para dejar espacio al formulario
+const altoMax = {};
+function teclado(){ const w = innerWidth, h = innerHeight; altoMax[w] = Math.max(altoMax[w] || 0, h); document.body.classList.toggle('kb', h < altoMax[w] - 150); }
+window.addEventListener('resize', teclado); teclado();
+// Versión web: funciona sin señal y se puede instalar desde el navegador
+if(!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
