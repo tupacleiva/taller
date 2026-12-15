@@ -49,6 +49,8 @@ function crearHoja_(name) {
 
 /* ---------- HTTP ---------- */
 
+// doGet se mantiene solo para las apps ya instaladas (envían el PIN en la URL).
+// Las versiones nuevas leen por POST: 'leerTodo', 'leerFoto', 'leerMinis'.
 function doGet(e) {
   try {
     checkPin_(e.parameter.token);
@@ -65,6 +67,10 @@ function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents || '{}');
     checkPin_(body.token);
+    // Lecturas: no toman el bloqueo de escritura
+    if (body.action === 'leerTodo') return json_({ ok: true, data: readAll_() });
+    if (body.action === 'leerFoto') return json_({ ok: true, data: leerFoto_(body.id) });
+    if (body.action === 'leerMinis') return json_({ ok: true, data: minis_(body.orden) });
     lock.waitLock(20000);
     const cache = {};
     if (body.action === 'foto') return json_({ ok: true, row: guardarFoto_(body.foto || {}, cache) });
@@ -121,7 +127,12 @@ function readAll_() {
 }
 
 function apply_(op, cache) {
-  if (op.op === 'upsert') return { sheet: op.sheet, row: upsert_(op.sheet, op.row || {}, cache) };
+  if (op.op === 'upsert') {
+    // BREAKING CHANGE: las filas de Fotos solo se crean al subir la foto (guardarFoto_).
+    // Un 'upsert' sobre Fotos se rechaza; el 'delete' sigue permitido.
+    if (op.sheet === 'Fotos') throw new Error('Las fotos solo se crean al subirlas');
+    return { sheet: op.sheet, row: upsert_(op.sheet, op.row || {}, cache) };
+  }
   if (op.op === 'delete') { remove_(op.sheet, op.id, cache); return { sheet: op.sheet, deleted: op.id }; }
   if (op.op === 'config') {
     Object.keys(op.row || {}).forEach(function (k) { upsert_('Config', { clave: k, valor: op.row[k] }, cache); });

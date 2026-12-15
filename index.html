@@ -129,6 +129,8 @@ const MEDIOS = ['Efectivo','Transferencia','Débito/Crédito','Otro'];
 const TABLAS = ['Clientes','Vehiculos','Ordenes','Pagos'];
 // Fotos: lado mayor y calidad JPEG. 1600 px permite ampliar y leer patentes, rayones o números de pieza (≈300–500 KB).
 const FOTO = {max: 1600, q: 0.8, mini: 240, miniQ: 0.6};
+const FILTROS = ['todas','activas','cobrar', ...ESTADOS];
+const normFiltro = f => FILTROS.includes(f) ? f : 'todas';   // el filtro llega desde la URL
 const DEF_CFG = {nombre:'Taller mecánico',telefono:'',direccion:'',margen:'30',valor_hora:'20000',iva:'0',validez:'7'};
 
 /* ================= Estado ================= */
@@ -154,7 +156,7 @@ const miles = n => new Intl.NumberFormat('es-CL').format(n || 0);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const hoy = () => iso(new Date());
 const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const fdate = s => { if(!s) return ''; const [y,m,d] = String(s).slice(0,10).split('-'); return d ? `${d}-${m}-${y}` : s; };
+const fdate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s ?? '')); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
 const normPat = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const normTel = s => String(s || '').replace(/\D/g,'').slice(-8);
 const diasHasta = s => Math.round((new Date(String(s).slice(0,10)+'T00:00:00') - new Date(hoy()+'T00:00:00')) / 864e5);
@@ -235,16 +237,19 @@ function setSync(st, msg){
   b.textContent = m[0]; b.style.color = m[1]; b.style.borderColor = m[1];
 }
 function errMsg(e){ const m = String(e && e.message || e); return /fetch|network|load failed/i.test(m) ? 'Sin conexión' : m; }
-async function api(method, body, query){
-  let r;
-  if(method === 'GET'){
-    r = await fetch(CONN.url + (CONN.url.includes('?') ? '&' : '?') + (query || 'action=all') + '&token=' + encodeURIComponent(CONN.pin));
-  } else {
-    r = await fetch(CONN.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({token: CONN.pin, ...body})});
-  }
+// Todo va por POST: el PIN viaja en el cuerpo, nunca en la URL
+async function api(body){
+  const r = await fetch(CONN.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({token: CONN.pin, ...body})});
   const j = await r.json();
   if(!j.ok) throw new Error(j.error || 'Error del servidor');
   return j;
+}
+// Lecturas: 'leerTodo', 'leerFoto', 'leerMinis'. Un Code.gs anterior responde ok pero sin datos:
+// se lanza el error antes de que quien llama toque lo guardado en el celular.
+async function leer(action, params){
+  const j = await api({action, ...params});
+  if(j.data === undefined || j.data === null) throw new Error('Actualiza Code.gs en Google');
+  return j.data;
 }
 async function flush(){
   if(!CONN.url){ setSync('local'); return true; }
@@ -253,7 +258,7 @@ async function flush(){
   flushing = true; setSync('busy');
   const batch = QUEUE.slice();
   try{
-    const res = await api('POST', {ops: batch});
+    const res = await api({ops: batch});
     QUEUE = QUEUE.slice(batch.length);
     (res.results || []).forEach(r => { if(r && r.sheet && r.row) applyLocal({op:'upsert', sheet:r.sheet, row:r.row}); });
     persist();
@@ -273,7 +278,7 @@ async function pull(manual){
   await flush();
   setSync('busy');
   try{
-    const d = (await api('GET')).data;
+    const d = await leer('leerTodo');
     TABLAS.forEach(t => S[t] = d[t] || []);
     S.Fotos = (d.Fotos || []).concat(PENDF.filter(m => !(d.Fotos || []).some(r => r.id === m.id)));
     CFG = {...DEF_CFG, ...(d.Config || {})};
@@ -347,7 +352,7 @@ function vInicio(){
       return `<div class="card"><div class="row"><a href="#vehiculo/${esc(m.v.id)}" style="color:inherit"><b>${esc(m.v.patente)}</b> <span class="muted">${esc(descVeh(m.v))}</span></a>
         <span class="small" style="color:${m.d < 0 ? 'var(--bad)' : 'var(--warn)'}">${m.d < 0 ? 'Vencida hace ' + (-m.d) + ' d' : m.d === 0 ? 'Hoy' : 'En ' + m.d + ' d'}</span></div>
         <div class="muted small">${esc(c.nombre || 'Sin cliente')} · ${fdate(m.o.prox_fecha)}${m.o.prox_km ? ' o ' + miles(num(m.o.prox_km)) + ' km' : ''}</div>
-        <div class="btns" style="margin-top:8px"><button class="btn wa sm" onclick="recordar('${esc(m.v.id)}')">WhatsApp recordatorio</button></div></div>`;
+        <div class="btns" style="margin-top:8px"><button class="btn wa sm" data-id="${esc(m.v.id)}" onclick="recordar(this.dataset.id)">WhatsApp recordatorio</button></div></div>`;
     }).join('') : '<div class="empty">Sin mantenciones en los próximos 30 días.</div>'}
   `;
 }
@@ -364,7 +369,7 @@ function recordar(vid){
 /* ================= Vistas: Órdenes ================= */
 let filtroTxt = '';
 function vOrdenes(filtro){
-  filtro = filtro || 'todas';
+  filtro = normFiltro(filtro);
   const chips = [['todas','Todas'],['activas','En taller'],['cobrar','Por cobrar'], ...ESTADOS.map(e => [e,e])];
   $('#app').innerHTML = `
     <h2>Órdenes y presupuestos</h2>
@@ -374,6 +379,7 @@ function vOrdenes(filtro){
   listaOrdenes(filtro);
 }
 function listaOrdenes(filtro){
+  filtro = normFiltro(filtro);
   const q = filtroTxt.trim().toLowerCase(), qp = normPat(filtroTxt);
   let arr = S.Ordenes.slice();
   if(filtro === 'activas') arr = arr.filter(o => ACTIVOS.includes(o.estado));
@@ -545,7 +551,7 @@ function renderTot(){
 }
 function renderPagos(){
   const ps = pagosDe(F.o.id);
-  $('#pagos').innerHTML = ps.length ? ps.map(p => `<div class="pago"><span>${fdate(p.fecha)} · ${esc(p.medio)}</span><span><b>${$$(num(p.monto))}</b><button class="x" onclick="borrarPago('${esc(p.id)}')">✕</button></span></div>`).join('') : '<p class="muted small" style="margin-top:0">Sin pagos registrados.</p>';
+  $('#pagos').innerHTML = ps.length ? ps.map(p => `<div class="pago"><span>${fdate(p.fecha)} · ${esc(p.medio)}</span><span><b>${$$(num(p.monto))}</b><button class="x" data-id="${esc(p.id)}" onclick="borrarPago(this.dataset.id)">✕</button></span></div>`).join('') : '<p class="muted small" style="margin-top:0">Sin pagos registrados.</p>';
 }
 function addPago(){
   const m = num($('#p_monto').value);
@@ -656,7 +662,7 @@ const idb = (() => {
     const t = d.transaction('fotos', mode), q = fn(t.objectStore('fotos'));
     t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => err(t.error);
   }));
-  return {get: id => tx('readonly', s => s.get(id)), put: v => tx('readwrite', s => s.put(v)), del: id => tx('readwrite', s => s.delete(id))};
+  return {get: id => tx('readonly', s => s.get(id)), put: v => tx('readwrite', s => s.put(v)), del: id => tx('readwrite', s => s.delete(id)), clear: () => tx('readwrite', s => s.clear())};
 })();
 function fotosDe(oid){ return S.Fotos.filter(f => String(f.orden_id) === String(oid)).sort((a,b) => String(a.creado).localeCompare(String(b.creado))); }
 function esPend(id){ return PENDF.some(m => m.id === id); }
@@ -700,7 +706,7 @@ async function flushFotos(){
       const quitar = () => { PENDF = PENDF.filter(x => x.id !== m.id); };
       if(!rec || !rec.full || !S.Fotos.some(f => f.id === m.id)){ quitar(); S.Fotos = S.Fotos.filter(f => f.id !== m.id || f.archivo_id); persist(); continue; }
       const o = byId('Ordenes', m.orden_id) || {};
-      const res = await api('POST', {action:'foto', foto:{id: m.id, orden_id: m.orden_id, patente: o.patente || m.patente, numero: o.numero || '', creado: m.creado, mini: rec.mini, data: rec.full}});
+      const res = await api({action:'foto', foto:{id: m.id, orden_id: m.orden_id, patente: o.patente || m.patente, numero: o.numero || '', creado: m.creado, mini: rec.mini, data: rec.full}});
       if(!res.row) throw new Error('Para subir fotos hay que actualizar Code.gs en Google (ver instructivo)');
       quitar(); applyLocal({op:'upsert', sheet:'Fotos', row: res.row}); persist();
       await idb.put({id: m.id, orden_id: m.orden_id, mini: rec.mini});   // ya está en Drive: se libera la imagen completa
@@ -721,7 +727,7 @@ async function renderFotos(){
   const el = $('#fotos'); if(!el || !F) return;
   const oid = F.o.id, fs = fotosDe(oid);
   el.style.display = fs.length ? '' : 'none';
-  el.innerHTML = fs.map(f => `<button class="ft" onclick="verFoto('${esc(f.id)}')"><img id="fm_${esc(f.id)}" alt="">${esPend(f.id) ? '<i>⏳</i>' : ''}</button>`).join('');
+  el.innerHTML = fs.map(f => `<button class="ft" data-id="${esc(f.id)}" onclick="verFoto(this.dataset.id)"><img id="fm_${esc(f.id)}" alt="">${esPend(f.id) ? '<i>⏳</i>' : ''}</button>`).join('');
   notaFotos();
   const faltan = [];
   for(const f of fs){
@@ -732,7 +738,7 @@ async function renderFotos(){
   // Fotos tomadas con otro celular: se piden las miniaturas una vez y quedan guardadas
   if(faltan.length && CONN.url){
     try{
-      const minis = (await api('GET', null, 'action=minis&orden=' + encodeURIComponent(oid))).data || [];
+      const minis = await leer('leerMinis', {orden: oid});
       for(const m of minis){
         if(!m.mini || !faltan.includes(m.id)) continue;
         try{ await idb.put({id: m.id, orden_id: oid, mini: m.mini}); }catch(e){}
@@ -758,7 +764,7 @@ async function verFoto(id){
   if(!CONN.url || !f.archivo_id) return;
   info.textContent = fdate(f.creado) + ' · cargando…';
   try{
-    const data = (await api('GET', null, 'action=foto&id=' + encodeURIComponent(id))).data;
+    const data = await leer('leerFoto', {id});
     if(viendo === id){ img.src = data; info.textContent = fdate(f.creado) + ' · toca la foto para ampliar'; }
   }catch(e){ if(viendo === id) info.textContent = fdate(f.creado) + ' · ' + errMsg(e); }
 }
@@ -814,12 +820,12 @@ function vVehiculo(id){
     <div class="card">
       <div class="grid2"><label>Nombre<input id="c_nom" value="${esc(c.nombre)}"></label><label>Teléfono<input id="c_tel" type="tel" value="${esc(c.telefono)}"></label></div>
       <label>Email<input id="c_email" type="email" value="${esc(c.email)}"></label>
-      ${c.telefono ? `<div class="btns" style="margin-top:8px"><button class="btn wa sm" onclick="waCliente('${esc(v.id)}')">WhatsApp</button><a class="btn sec sm" href="tel:${esc(c.telefono)}">Llamar</a></div>` : ''}
+      ${c.telefono ? `<div class="btns" style="margin-top:8px"><button class="btn wa sm" data-id="${esc(v.id)}" onclick="waCliente(this.dataset.id)">WhatsApp</button><a class="btn sec sm" href="tel:${esc(c.telefono)}">Llamar</a></div>` : ''}
     </div>
-    <div class="btns"><button class="btn" onclick="guardarVeh('${esc(v.id)}')">Guardar cambios</button></div>
+    <div class="btns"><button class="btn" data-id="${esc(v.id)}" onclick="guardarVeh(this.dataset.id)">Guardar cambios</button></div>
     <h3>Historial · ${os.length} trabajo${os.length === 1 ? '' : 's'} · ${$$(gastado)}</h3>
     ${os.length ? os.map(cardOrden).join('') : '<div class="empty">Sin trabajos.</div>'}
-    ${os.length ? '' : `<button class="btn red sm" onclick="borrarVeh('${esc(v.id)}')">Eliminar vehículo</button>`}`;
+    ${os.length ? '' : `<button class="btn red sm" data-id="${esc(v.id)}" onclick="borrarVeh(this.dataset.id)">Eliminar vehículo</button>`}`;
 }
 function waCliente(vid){
   const v = byId('Vehiculos', vid), c = byId('Clientes', v.cliente_id) || {};
@@ -885,7 +891,7 @@ async function conectar(){
   CONN = {url, pin}; LS.set('taller_conn', CONN);
   setSync('busy');
   try{
-    const d = (await api('GET')).data;
+    const d = await leer('leerTodo');
     const remotoVacio = TABLAS.every(t => !(d[t] || []).length);
     const nLocal = TABLAS.reduce((s,t) => s + S[t].length, 0);
     if(antes && remotoVacio && nLocal && confirm(`La planilla está vacía. ¿Subir los ${nLocal} registros que tienes en este celular?`)){
@@ -899,9 +905,22 @@ async function conectar(){
     setSync('err', errMsg(e)); toast('No se pudo conectar: ' + errMsg(e));
   }
 }
-function desconectar(){
-  if(QUEUE.length && !confirm(`Hay ${QUEUE.length} cambios sin subir. ¿Desconectar igual?`)) return;
-  CONN = {url:'', pin:''}; QUEUE = []; LS.set('taller_conn', CONN); persist(); setSync('local'); render();
+async function desconectar(){
+  const nq = QUEUE.length, nf = PENDF.length;
+  if(nq && !confirm(`Hay ${nq} cambios sin subir. ¿Desconectar igual?`)) return;
+  // Cancelar (la opción por defecto) conserva los datos
+  const borrar = confirm('¿Borrar también los datos guardados en este celular?\n\n' +
+    'Se borran órdenes, vehículos, clientes, pagos y fotos. Los ajustes del taller se conservan.' +
+    (nq + nf ? `\n\nSin subir a Google: ${nq} cambio${nq === 1 ? '' : 's'} y ${nf} foto${nf === 1 ? '' : 's'}. Si borras, se perderán.` : '') +
+    '\n\nAceptar = borrar · Cancelar = conservarlos');
+  CONN = {url:'', pin:''}; QUEUE = []; LS.set('taller_conn', CONN);
+  if(borrar){
+    TABLAS.concat('Fotos').forEach(t => S[t] = []);
+    PENDF = [];
+    try{ await idb.clear(); }catch(e){}
+  }
+  persist(); setSync('local'); render();
+  if(borrar) toast('Datos borrados de este celular');
 }
 function exportar(){
   const json = JSON.stringify({version:1, fecha: new Date().toISOString(), S, CFG}, null, 1), nombre = 'respaldo-taller-' + hoy() + '.json';
