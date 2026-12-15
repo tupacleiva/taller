@@ -9,7 +9,7 @@ Sin conectar a Sheets ya funciona en **modo local** (datos en el celular). Al co
 1. Crear una Google Sheet nueva, por ejemplo "Taller - Datos".
 2. **Extensiones → Apps Script**. Borrar lo que haya y pegar `Code.gs`.
 3. Cambiar `const PIN = 'CAMBIA-ESTE-PIN';` por un PIN propio.
-4. Elegir la función `setup` arriba y presionar **Ejecutar** (pide autorizar: *Configuración avanzada → Ir a … (no seguro) → Permitir*). Crea las pestañas Clientes, Vehiculos, Ordenes, Pagos y Config.
+4. Elegir la función `setup` arriba y presionar **Ejecutar** (pide autorizar: *Configuración avanzada → Ir a … (no seguro) → Permitir*). Crea las pestañas Clientes, Vehiculos, Ordenes, Pagos, Fotos y Config, y la carpeta **Taller - Fotos** en Drive.
 5. **Implementar → Nueva implementación → tipo Aplicación web**
    - Ejecutar como: **Yo**
    - Quién tiene acceso: **Cualquier usuario**
@@ -35,7 +35,7 @@ Tarda 1–2 minutos en verse. El instructivo para el mecánico es `Instructivo-T
 
 ## 4. App Android (APK)
 
-`Taller-1.0.apk` es la misma app empaquetada: no necesita GitHub Pages y abre sin señal.
+El APK (`Taller-1.1.apk`, en [Releases](https://github.com/tupacleiva/taller/releases/latest)) es la misma app empaquetada: no necesita GitHub Pages y abre sin señal.
 
 **Instalar:** enviar el APK al celular (WhatsApp, Drive o cable), abrirlo y aceptar *Instalar apps desconocidas*. Luego **Ajustes** → pegar URL `/exec` y PIN → **Conectar**.
 
@@ -56,6 +56,15 @@ cd android
 Los datos están en la Google Sheet (Drive del mecánico), no en el teléfono. En el celular nuevo: instalar la app → **Ajustes** → pegar la misma URL `/exec` y PIN → **Conectar**. Vuelve todo.
 
 Para eso hay que tener guardados fuera del teléfono la **URL `/exec` y el PIN** (por ejemplo en un correo a sí mismo). En modo local, sin Sheets, lo único que salva los datos es **Ajustes → Descargar respaldo**.
+
+## Fotos
+
+Cada orden guardada tiene una sección **Fotos** (cámara o galería, varias a la vez). La app las reduce a 1600 px de lado mayor, JPEG 80 % (≈300–500 KB), y `Code.gs` las guarda en Drive: `Taller - Fotos / PATENTE / PATENTE_ordenN_fecha.jpg`. La pestaña **Fotos** de la planilla tiene una fila por foto con el enlace al archivo; la columna `mini` es la miniatura que muestra la app.
+
+- Sin señal o en modo local quedan en el celular (marca ⏳) y suben solas al haber conexión con Google.
+- Al eliminar una foto o una orden, los archivos van a la papelera de Drive (recuperables por 30 días).
+- El respaldo descargable (`.json`) no incluye las fotos.
+- `Code.gs` usa `DriveApp`, por lo que Google pide permiso de acceso a Drive al ejecutar `setup`. Si la planilla tenía el `Code.gs` anterior: pegar el nuevo conservando el PIN, ejecutar `setup` otra vez y publicar una **nueva versión**.
 
 ## Notas
 

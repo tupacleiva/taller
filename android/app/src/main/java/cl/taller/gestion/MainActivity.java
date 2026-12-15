@@ -2,6 +2,7 @@ package cl.taller.gestion;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ClipData;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
@@ -9,6 +10,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
+import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
 import android.webkit.ValueCallback;
@@ -20,7 +22,10 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import androidx.core.content.FileProvider;
+
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -39,10 +44,12 @@ public class MainActivity extends Activity {
     private static final String START = "https://" + HOST + "/index.html";
     private static final int REQ_ELEGIR = 1;
     private static final int REQ_GUARDAR = 2;
+    private static final int REQ_CAMARA = 3;
 
     private WebView web;
     private ValueCallback<Uri[]> archivoCb;
     private String porGuardar;
+    private Uri fotoCamara;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,12 +61,12 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
-        s.setAllowContentAccess(false);
 
         web.addJavascriptInterface(new Puente(), "TallerNative");
         web.setWebViewClient(new Cliente());
         web.setWebChromeClient(new Chrome());
         web.loadUrl(START);
+        limpiarFotosTemporales();
     }
 
     @Override
@@ -72,6 +79,12 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         web.destroy();
         super.onDestroy();
+    }
+
+    /** Las fotos de cámara ya procesadas por la página no se necesitan más. */
+    private void limpiarFotosTemporales() {
+        File[] viejas = new File(getCacheDir(), "fotos").listFiles();
+        if (viejas != null) for (File f : viejas) f.delete();
     }
 
     private void abrirFuera(Uri uri) {
@@ -149,12 +162,30 @@ public class MainActivity extends Activity {
         public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams params) {
             if (archivoCb != null) archivoCb.onReceiveValue(null);
             archivoCb = cb;
-            // */*: muchos gestores de archivos no reconocen .json como application/json
-            Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+            boolean imagen = false;
+            for (String t : params.getAcceptTypes()) if (t != null && t.startsWith("image/")) imagen = true;
             try {
-                startActivityForResult(i, REQ_ELEGIR);
+                if (imagen && params.isCaptureEnabled()) {
+                    // Botón "Cámara": la app de cámara deja la foto en un archivo temporal nuestro
+                    File dir = new File(getCacheDir(), "fotos");
+                    dir.mkdirs();
+                    File f = new File(dir, "foto-" + System.currentTimeMillis() + ".jpg");
+                    fotoCamara = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
+                    Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, fotoCamara);
+                    i.setClipData(ClipData.newRawUri("foto", fotoCamara));
+                    i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivityForResult(i, REQ_CAMARA);
+                } else {
+                    // Galería (varias fotos) o archivo de respaldo.
+                    // */* para el respaldo: muchos gestores de archivos no reconocen .json como application/json
+                    Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType(imagen ? "image/*" : "*/*");
+                    if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    startActivityForResult(i, REQ_ELEGIR);
+                }
             } catch (ActivityNotFoundException e) {
                 archivoCb = null;
+                Toast.makeText(MainActivity.this, imagen ? "No se encontró una app de cámara o galería" : "No hay un gestor de archivos disponible", Toast.LENGTH_LONG).show();
                 return false;
             }
             return true;
@@ -165,8 +196,22 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req == REQ_ELEGIR) {
-            if (archivoCb != null) archivoCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
+            Uri[] uris = null;
+            if (res == RESULT_OK && data != null) {
+                ClipData clip = data.getClipData();
+                if (clip != null && clip.getItemCount() > 0) {
+                    uris = new Uri[clip.getItemCount()];
+                    for (int i = 0; i < uris.length; i++) uris[i] = clip.getItemAt(i).getUri();
+                } else if (data.getData() != null) {
+                    uris = new Uri[]{data.getData()};
+                }
+            }
+            if (archivoCb != null) archivoCb.onReceiveValue(uris);
             archivoCb = null;
+        } else if (req == REQ_CAMARA) {
+            if (archivoCb != null) archivoCb.onReceiveValue(res == RESULT_OK && fotoCamara != null ? new Uri[]{fotoCamara} : null);
+            archivoCb = null;
+            fotoCamara = null;
         } else if (req == REQ_GUARDAR) {
             String contenido = porGuardar;
             porGuardar = null;

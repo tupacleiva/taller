@@ -48,8 +48,8 @@ th{background:#f3f4f6}
   <p>Cómo instalar la app, enlazarla con tu cuenta de Google y usarla todos los días.</p>
 </div>
 
-<p>La app sirve para hacer <b>presupuestos y órdenes de trabajo</b>, llevar el <b>historial de cada vehículo por patente</b>, registrar <b>pagos</b> y avisar a los clientes cuando les toca <b>mantención</b>.</p>
-<p>Todo queda guardado en una <b>planilla de Google (Google Sheets) en tu propia cuenta</b>. Si se pierde o se rompe el celular, los datos no se pierden.</p>
+<p>La app sirve para hacer <b>presupuestos y órdenes de trabajo</b>, llevar el <b>historial de cada vehículo por patente</b> con sus <b>fotos</b>, registrar <b>pagos</b> y avisar a los clientes cuando les toca <b>mantención</b>.</p>
+<p>Todo queda guardado en <b>tu propia cuenta de Google</b>: los datos en una planilla (Google Sheets) y las fotos en Google Drive. Si se pierde o se rompe el celular, los datos no se pierden.</p>
 
 <h3>Contenido</h3>
 <ol class="indice">
@@ -76,7 +76,7 @@ th{background:#f3f4f6}
 <h2>1. Instalar la app en el celular</h2>
 <ol class="pasos">
   <li>En el celular, abre Chrome y entra a <span class="link">github.com/tupacleiva/taller/releases/latest</span></li>
-  <li>Toca el archivo <b class="ui">Taller-1.0.apk</b> para descargarlo y luego ábrelo.</li>
+  <li>Toca el archivo <b class="ui">Taller-1.1.apk</b> para descargarlo y luego ábrelo.</li>
   <li>Android avisará que la app viene de una fuente desconocida. Toca <b class="ui">Configuración</b>, activa <b class="ui">Permitir desde esta fuente</b> y vuelve atrás.</li>
   <li>Toca <b class="ui">Instalar</b>. Queda el ícono <b>Taller</b> (una llave naranja) junto a tus otras apps.</li>
 </ol>
@@ -112,11 +112,11 @@ th{background:#f3f4f6}
 <h3>C. Crear las pestañas</h3>
 <ol class="pasos">
   <li>Arriba, en el selector de funciones, elige <b class="ui">setup</b> y presiona <b class="ui">▶ Ejecutar</b>.</li>
-  <li>Google pide permiso: <b class="ui">Revisar permisos</b> → elige tu cuenta.</li>
+  <li>Google pide permiso para usar la planilla y guardar fotos en tu Drive: <b class="ui">Revisar permisos</b> → elige tu cuenta.</li>
   <li>Aparece “Google no ha verificado esta aplicación”. Toca <b class="ui">Configuración avanzada</b> → <b class="ui">Ir a … (no seguro)</b> → <b class="ui">Permitir</b>.</li>
-  <li>Vuelve a la planilla: ahora tiene las pestañas <b>Clientes, Vehiculos, Ordenes, Pagos</b> y <b>Config</b>.</li>
+  <li>Vuelve a la planilla: ahora tiene las pestañas <b>Clientes, Vehiculos, Ordenes, Pagos, Fotos</b> y <b>Config</b>. En tu Drive aparece la carpeta <b>Taller - Fotos</b>.</li>
 </ol>
-<div class="nota">El aviso de “no verificada” sale porque el programa lo instalaste tú mismo en tu cuenta. Solo tiene acceso a esa planilla.</div>
+<div class="nota">El aviso de “no verificada” sale porque el programa lo instalaste tú mismo en tu cuenta. Lo usa solo para esa planilla y para la carpeta de fotos.</div>
 
 <h3>D. Publicar y obtener la dirección</h3>
 <ol class="pasos">
@@ -229,7 +229,17 @@ th{background:#f3f4f6}
 </ol>
 <p>Los pagos se guardan al instante, sin tocar Guardar.</p>
 
-<h3>Próxima mantención y recordatorios</h3>
+<h3>Fotos del vehículo</h3>
+<p>Sirven de respaldo: cómo llegó el vehículo (rayones, golpes, nivel de combustible), la pieza dañada y el trabajo terminado.</p>
+<ol class="pasos">
+  <li>Abre una orden ya guardada y baja hasta <b>Fotos</b>.</li>
+  <li>Toca <b class="ui">📷 Cámara</b> para sacar una foto, o <b class="ui">🖼️ Galería</b> para elegir varias de una vez. Puedes agregar todas las que necesites.</li>
+  <li>Toca una foto para verla en grande; tócala de nuevo para ampliarla. Desde ahí también se puede <b class="ui">Eliminar</b>.</li>
+</ol>
+<p>Las fotos se guardan solas en tu Google Drive, en <b>Taller - Fotos</b>, dentro de una carpeta con la <b>patente</b>. Una foto con ⏳ todavía no sube; sube sola cuando hay señal.</p>
+<div class="nota">Para mandarle una foto al cliente, ábrela en Google Drive (botón <b class="ui">Drive</b>) y compártela desde ahí.</div>
+
+<h3 style="break-before:page;margin-top:0">Próxima mantención y recordatorios</h3>
 <ol class="pasos">
   <li>En la orden, en <b>Próxima mantención</b>, usa los botones <b class="ui">+6 meses</b> o <b class="ui">+10.000 km</b> (o escribe la fecha) y guarda.</li>
   <li>Cuando falten 30 días o menos, el vehículo aparece en <b>Inicio</b>.</li>
@@ -247,24 +257,25 @@ th{background:#f3f4f6}
 <!-- ================= 5 ================= -->
 <section>
 <h2>5. Cambio o pérdida del celular</h2>
-<p>Si la app decía <b class="v">● Sincronizado</b>, tus datos están en Google y no en el teléfono.</p>
+<p>Si la app decía <b class="v">● Sincronizado</b>, tus datos y tus fotos están en Google y no en el teléfono.</p>
 <ol class="pasos">
   <li>En el celular nuevo, instala la app (parte 1).</li>
   <li>Entra a <b class="ui">Ajustes</b>, pega la misma <b>URL /exec</b> y el mismo <b>PIN</b>, y toca <b class="ui">Conectar</b>.</li>
-  <li>Aparecen todas tus órdenes, vehículos, clientes y pagos.</li>
+  <li>Aparecen todas tus órdenes, vehículos, clientes, pagos y fotos.</li>
 </ol>
 <div class="ojo"><b>Si te robaron el celular,</b> cambia el PIN para que nadie más entre: en el computador abre la planilla → <b>Extensiones → Apps Script</b>, cambia el PIN en el código y guarda. Luego <b class="ui">Implementar</b> → <b class="ui">Administrar implementaciones</b> → lápiz ✏️ → Versión: <b>Nueva versión</b> → <b class="ui">Implementar</b>. La URL sigue siendo la misma; en el celular nuevo usa el PIN nuevo.</div>
 
 <h3>Respaldo manual</h3>
-<p>En <b class="ui">Ajustes</b> → <b class="ui">Descargar respaldo</b> se guarda un archivo con todos los datos; conviene guardarlo en Google Drive. <b class="ui">Restaurar respaldo</b> lo vuelve a cargar.</p>
+<p>En <b class="ui">Ajustes</b> → <b class="ui">Descargar respaldo</b> se guarda un archivo con todos los datos (sin las fotos); conviene guardarlo en Google Drive. <b class="ui">Restaurar respaldo</b> lo vuelve a cargar.</p>
 <div class="ojo">En <b>Modo local</b> (sin Google) este respaldo es lo <b>único</b> que protege tus datos. Si pierdes el celular o desinstalas la app sin haberlo descargado, se pierde todo.</div>
 
-<h2 style="margin-top:22px">6. Problemas frecuentes</h2>
+<h2 style="break-before:page">6. Problemas frecuentes</h2>
 <table style="break-inside:auto">
   <tr><th style="width:36%">Qué pasa</th><th>Qué hacer</th></tr>
   <tr><td>“PIN incorrecto”</td><td>El PIN de Ajustes debe ser idéntico al del código, con las mismas mayúsculas y sin espacios.</td></tr>
   <tr><td>“Configura el PIN en Code.gs”</td><td>Falta cambiar <code>CAMBIA-ESTE-PIN</code> en Apps Script. Cámbialo, guarda y publica una <b>nueva versión</b> (como en el recuadro de arriba).</td></tr>
   <tr><td>“La URL debe ser la de Apps Script”</td><td>Pegaste otra dirección. La correcta empieza con <code>https://script.google.com/</code> y termina en <code>/exec</code> (no en <code>/dev</code>).</td></tr>
+  <tr><td>“Para subir fotos hay que actualizar Code.gs”</td><td>La planilla tiene el código antiguo. Repite los pasos B, C y D de la parte 2 con el código nuevo y <b>tu mismo PIN</b>; en el paso D usa <b>Administrar implementaciones</b> → ✏️ → <b>Nueva versión</b>.</td></tr>
   <tr><td>“Falta la hoja … (ejecuta setup)”</td><td>Falta el paso C de la parte 2: ejecutar <code>setup</code>.</td></tr>
   <tr><td>Quedan “pendientes” mucho rato</td><td>Revisa la señal y toca el indicador para reintentar. No desinstales la app mientras haya pendientes.</td></tr>
   <tr><td>El WhatsApp se abre sin el chat del cliente</td><td>Falta el teléfono del cliente o está mal escrito. Debe ser un celular de 9 dígitos (9 1234 5678).</td></tr>

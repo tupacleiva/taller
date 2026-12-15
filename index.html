@@ -70,10 +70,22 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);border-colo
 body.kb nav{display:none}
 body.kb .bar{position:static}
 body.kb main{padding-bottom:12px}
+.fotos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.ft{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#e5e7eb;border:0;padding:0}
+.ft img{width:100%;height:100%;object-fit:cover;display:block}
+.ft i{position:absolute;right:3px;bottom:3px;background:#000a;color:#fff;border-radius:10px;font-size:10px;font-style:normal;padding:1px 5px}
+#visor{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column}
+#visor.on{display:flex}
+#visor .img{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto}
+#visor img{max-width:100%;max-height:100%}
+#visor.zoom .img{display:block}
+#visor.zoom img{max-width:none;max-height:none}
+#visor .pie{display:flex;gap:8px;padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom));align-items:center}
+#visor .pie span{color:#d1d5db;font-size:12px;flex:1}
 #print{display:none}
 @media print{
   html,body{background:#fff!important}
-  header,main,nav,#toast{display:none!important}
+  header,main,nav,#toast,#visor{display:none!important}
   #print{display:block;font:12px/1.4 Arial,sans-serif;color:#000;padding:10mm}
   #print h1{font-size:18px;margin:0}
   #print table{width:100%;border-collapse:collapse;margin:10px 0}
@@ -98,6 +110,13 @@ body.kb main{padding-bottom:12px}
 </nav>
 <div id="print"></div>
 <div id="toast"></div>
+<div id="visor">
+  <div class="img" onclick="$('#visor').classList.toggle('zoom')"><img id="vimg" alt=""></div>
+  <div class="pie"><span id="vinfo"></span>
+    <a id="vdrive" class="btn sec sm" target="_blank" rel="noopener">Drive</a>
+    <button class="btn red sm" onclick="borrarFoto()">Eliminar</button>
+    <button class="btn sm" onclick="cerrarVisor()">Cerrar</button></div>
+</div>
 
 <script>
 'use strict';
@@ -108,13 +127,16 @@ const SIN_COBRO = ['Presupuesto','Rechazado'];
 const COLOR = {'Presupuesto':'#6b7280','Aprobado':'#2563eb','En reparación':'#ea580c','Esperando repuesto':'#ca8a04','Listo':'#16a34a','Entregado':'#0f766e','Rechazado':'#b91c1c'};
 const MEDIOS = ['Efectivo','Transferencia','Débito/Crédito','Otro'];
 const TABLAS = ['Clientes','Vehiculos','Ordenes','Pagos'];
+// Fotos: lado mayor y calidad JPEG. 1600 px permite ampliar y leer patentes, rayones o números de pieza (≈300–500 KB).
+const FOTO = {max: 1600, q: 0.8, mini: 240, miniQ: 0.6};
 const DEF_CFG = {nombre:'Taller mecánico',telefono:'',direccion:'',margen:'30',valor_hora:'20000',iva:'0',validez:'7'};
 
 /* ================= Estado ================= */
-let S = {Clientes:[],Vehiculos:[],Ordenes:[],Pagos:[]};
+let S = {Clientes:[],Vehiculos:[],Ordenes:[],Pagos:[],Fotos:[]};
 let CFG = {...DEF_CFG};
 let CONN = {url:'',pin:''};
 let QUEUE = [];
+let PENDF = [];        // fotos tomadas que aún no suben a Drive (la imagen está en IndexedDB)
 let F = null;          // formulario de orden abierto
 let flushing = false;
 let DIRTY = false;     // la orden abierta tiene cambios sin guardar
@@ -176,11 +198,12 @@ function mantenciones(){
 }
 
 /* ================= Persistencia y sincronización ================= */
-function persist(){ LS.set('taller_data', {S, CFG}); LS.set('taller_queue', QUEUE); }
+function persist(){ LS.set('taller_data', {S, CFG}); LS.set('taller_queue', QUEUE); LS.set('taller_fotos_pend', PENDF); }
 function boot(){
   const d = LS.get('taller_data', null);
-  if(d){ TABLAS.forEach(t => S[t] = (d.S && d.S[t]) || []); CFG = {...DEF_CFG, ...(d.CFG || {})}; }
+  if(d){ TABLAS.concat('Fotos').forEach(t => S[t] = (d.S && d.S[t]) || []); CFG = {...DEF_CFG, ...(d.CFG || {})}; }
   QUEUE = LS.get('taller_queue', []);
+  PENDF = LS.get('taller_fotos_pend', []);
   CONN = LS.get('taller_conn', {url:'', pin:''});
 }
 function applyLocal(op){
@@ -200,21 +223,22 @@ function commit(ops){
   flush();
 }
 function setSync(st, msg){
-  const b = $('#sync');
+  const b = $('#sync'), n = QUEUE.length + PENDF.length;
+  if(st === 'ok' && n) st = 'pend';
   const m = {
     local: ['● Modo local', '#9ca3af'],
     ok:    ['● Sincronizado', '#4ade80'],
-    pend:  [`● ${QUEUE.length} pendiente${QUEUE.length === 1 ? '' : 's'}`, '#fbbf24'],
+    pend:  [`● ${n} pendiente${n === 1 ? '' : 's'}`, '#fbbf24'],
     err:   ['● ' + (msg || 'Error'), '#f87171'],
     busy:  ['↻ Sincronizando…', '#93c5fd']
   }[st];
   b.textContent = m[0]; b.style.color = m[1]; b.style.borderColor = m[1];
 }
 function errMsg(e){ const m = String(e && e.message || e); return /fetch|network|load failed/i.test(m) ? 'Sin conexión' : m; }
-async function api(method, body){
+async function api(method, body, query){
   let r;
   if(method === 'GET'){
-    r = await fetch(CONN.url + (CONN.url.includes('?') ? '&' : '?') + 'action=all&token=' + encodeURIComponent(CONN.pin));
+    r = await fetch(CONN.url + (CONN.url.includes('?') ? '&' : '?') + (query || 'action=all') + '&token=' + encodeURIComponent(CONN.pin));
   } else {
     r = await fetch(CONN.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({token: CONN.pin, ...body})});
   }
@@ -224,7 +248,7 @@ async function api(method, body){
 }
 async function flush(){
   if(!CONN.url){ setSync('local'); return true; }
-  if(!QUEUE.length){ setSync('ok'); return true; }
+  if(!QUEUE.length){ setSync('ok'); flushFotos(); return true; }
   if(flushing) return false;
   flushing = true; setSync('busy');
   const batch = QUEUE.slice();
@@ -236,7 +260,7 @@ async function flush(){
     if(F && F.o){ const o = byId('Ordenes', F.o.id); if(o){ F.o.numero = o.numero; const n = $('#onum'); if(n) n.textContent = o.numero; } }
     setSync(QUEUE.length ? 'pend' : 'ok');
     flushing = false;
-    if(QUEUE.length) setTimeout(flush, 300);
+    if(QUEUE.length) setTimeout(flush, 300); else flushFotos();
     return true;
   }catch(e){
     flushing = false;
@@ -251,6 +275,7 @@ async function pull(manual){
   try{
     const d = (await api('GET')).data;
     TABLAS.forEach(t => S[t] = d[t] || []);
+    S.Fotos = (d.Fotos || []).concat(PENDF.filter(m => !(d.Fotos || []).some(r => r.id === m.id)));
     CFG = {...DEF_CFG, ...(d.Config || {})};
     QUEUE.forEach(applyLocal);
     persist();
@@ -272,7 +297,7 @@ function render(){
   document.querySelectorAll('nav a').forEach(x => x.classList.toggle('on', x.dataset.r === sel));
   $('#tName').textContent = CFG.nombre || 'Taller';
   document.title = (CFG.nombre || 'Taller') + ' · Gestión';
-  F = null; DIRTY = false;
+  F = null; DIRTY = false; cerrarVisor();
   ({inicio:vInicio, ordenes:vOrdenes, orden:vOrden, vehiculos:vVehiculos, vehiculo:vVehiculo, ajustes:vAjustes}[v] || vInicio)(a, b);
   window.scrollTo(0, 0);
 }
@@ -286,7 +311,7 @@ window.addEventListener('hashchange', () => {
   render();
 });
 // Cualquier edición del formulario de orden (salvo el monto de un pago, que se guarda al registrarlo)
-document.addEventListener('input', e => { if(F && e.target.closest('#app') && !/^p_/.test(e.target.id)) DIRTY = true; });
+document.addEventListener('input', e => { if(F && e.target.closest('#app') && e.target.type !== 'file' && !/^p_/.test(e.target.id)) DIRTY = true; });
 
 /* ================= Vistas: Inicio ================= */
 function cardOrden(o){
@@ -419,6 +444,16 @@ function vOrden(id, pat){
       <button class="btn sec sm" style="margin-top:8px" onclick="$('#p_monto').value=Math.max(0,totalForm()-pagado(F.o.id))">Saldar total</button>
     </div>`}
 
+    <h3>Fotos</h3>
+    <div class="card">
+      ${nueva ? '<p class="muted small" style="margin:0">Guarda la orden para poder agregarle fotos.</p>' : `
+      <div id="fotos" class="fotos"></div>
+      <div class="btns"><button class="btn sec sm" onclick="$('#fcam').click()">📷 Cámara</button><button class="btn sec sm" onclick="$('#fgal').click()">🖼️ Galería</button></div>
+      <input id="fcam" type="file" accept="image/*" capture="environment" style="display:none" onchange="addFotos(this)">
+      <input id="fgal" type="file" accept="image/*" multiple style="display:none" onchange="addFotos(this)">
+      <p id="fnota" class="muted small" style="margin-bottom:0"></p>`}
+    </div>
+
     <h3>Próxima mantención</h3>
     <div class="card">
       <div class="grid2">
@@ -440,7 +475,7 @@ function vOrden(id, pat){
     </div>`;
   infoPat();
   renderItems();
-  if(!nueva) renderPagos();
+  if(!nueva){ renderPagos(); renderFotos(); }
 }
 function infoPat(){
   const el = $('#patinfo'); if(!el) return;
@@ -557,7 +592,7 @@ function guardarOrden(){
 }
 function borrarOrden(){
   if(!confirm('¿Eliminar esta orden y sus pagos? No se puede deshacer.')) return;
-  commit([...pagosDe(F.o.id).map(p => ({op:'delete', sheet:'Pagos', id:p.id})), {op:'delete', sheet:'Ordenes', id:F.o.id}]);
+  commit([...pagosDe(F.o.id).map(p => ({op:'delete', sheet:'Pagos', id:p.id})), ...fotosDe(F.o.id).flatMap(f => opsBorrarFoto(f.id)), {op:'delete', sheet:'Ordenes', id:F.o.id}]);
   DIRTY = false; toast('Orden eliminada'); location.hash = '#ordenes';
 }
 function waOrden(){
@@ -605,6 +640,141 @@ function imprimirOrden(){
   const antes = document.title; document.title = titulo;
   window.print();
   document.title = antes;
+}
+
+/* ================= Fotos ================= */
+// La foto se achica en el celular y sube a una carpeta de Google Drive (una subcarpeta por patente).
+// IndexedDB guarda la miniatura de cada foto y, mientras no haya subido, también la imagen completa.
+const idb = (() => {
+  let p;
+  const db = () => p || (p = new Promise((ok, err) => {
+    const r = indexedDB.open('taller', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('fotos', {keyPath:'id'});
+    r.onsuccess = () => ok(r.result); r.onerror = () => err(r.error);
+  }));
+  const tx = (mode, fn) => db().then(d => new Promise((ok, err) => {
+    const t = d.transaction('fotos', mode), q = fn(t.objectStore('fotos'));
+    t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => err(t.error);
+  }));
+  return {get: id => tx('readonly', s => s.get(id)), put: v => tx('readwrite', s => s.put(v)), del: id => tx('readwrite', s => s.delete(id))};
+})();
+function fotosDe(oid){ return S.Fotos.filter(f => String(f.orden_id) === String(oid)).sort((a,b) => String(a.creado).localeCompare(String(b.creado))); }
+function esPend(id){ return PENDF.some(m => m.id === id); }
+function cargarImg(file){
+  return new Promise((ok, err) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { URL.revokeObjectURL(u); ok(im); };
+    im.onerror = () => { URL.revokeObjectURL(u); err(new Error('No se pudo leer la imagen')); };
+    im.src = u;
+  });
+}
+function achicar(im, max, q){
+  const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', q);
+}
+async function addFotos(input){
+  const files = [...input.files], oid = F.o.id, pat = F.o.patente || '';
+  input.value = '';
+  let n = 0;
+  for(const file of files){
+    try{
+      const im = await cargarImg(file);
+      const m = {id: uid(), orden_id: oid, patente: pat, archivo_id:'', url:'', creado: new Date().toISOString()};
+      await idb.put({id: m.id, orden_id: oid, mini: achicar(im, FOTO.mini, FOTO.miniQ), full: achicar(im, FOTO.max, FOTO.q)});
+      PENDF.push(m); S.Fotos.push(m); persist(); n++;
+      if(F && F.o.id === oid) renderFotos();
+    }catch(e){ toast('No se pudo agregar la foto: ' + errMsg(e)); }
+  }
+  if(n){ toast(n === 1 ? 'Foto agregada' : n + ' fotos agregadas'); flush(); }
+}
+let subiendo = false, fotoErr = '';
+async function flushFotos(){
+  if(!CONN.url || subiendo || !PENDF.length) return;
+  subiendo = true; fotoErr = ''; setSync('busy');
+  try{
+    for(const m of PENDF.slice()){
+      const rec = await idb.get(m.id);
+      const quitar = () => { PENDF = PENDF.filter(x => x.id !== m.id); };
+      if(!rec || !rec.full || !S.Fotos.some(f => f.id === m.id)){ quitar(); S.Fotos = S.Fotos.filter(f => f.id !== m.id || f.archivo_id); persist(); continue; }
+      const o = byId('Ordenes', m.orden_id) || {};
+      const res = await api('POST', {action:'foto', foto:{id: m.id, orden_id: m.orden_id, patente: o.patente || m.patente, numero: o.numero || '', creado: m.creado, mini: rec.mini, data: rec.full}});
+      if(!res.row) throw new Error('Para subir fotos hay que actualizar Code.gs en Google (ver instructivo)');
+      quitar(); applyLocal({op:'upsert', sheet:'Fotos', row: res.row}); persist();
+      await idb.put({id: m.id, orden_id: m.orden_id, mini: rec.mini});   // ya está en Drive: se libera la imagen completa
+      if(F && F.o.id === m.orden_id) renderFotos();
+    }
+  }catch(e){ fotoErr = errMsg(e); }
+  subiendo = false;
+  setSync(/PIN|Configura|Code\.gs/.test(fotoErr) ? 'err' : 'ok', fotoErr);
+  if(F && $('#fnota')) notaFotos();
+}
+function notaFotos(){
+  const n = fotosDe(F.o.id).filter(f => esPend(f.id)).length;
+  $('#fnota').textContent = !n ? (CONN.url ? 'Se guardan en tu Google Drive, carpeta “Taller - Fotos”.' : '')
+    : !CONN.url ? `${n} foto${n === 1 ? '' : 's'} solo en este celular. Conecta Google Sheets en Ajustes para respaldarlas en Drive.`
+    : `${n} por subir${fotoErr ? ' · ' + fotoErr : ''}`;
+}
+async function renderFotos(){
+  const el = $('#fotos'); if(!el || !F) return;
+  const oid = F.o.id, fs = fotosDe(oid);
+  el.style.display = fs.length ? '' : 'none';
+  el.innerHTML = fs.map(f => `<button class="ft" onclick="verFoto('${esc(f.id)}')"><img id="fm_${esc(f.id)}" alt="">${esPend(f.id) ? '<i>⏳</i>' : ''}</button>`).join('');
+  notaFotos();
+  const faltan = [];
+  for(const f of fs){
+    let rec = null; try{ rec = await idb.get(f.id); }catch(e){}
+    const img = document.getElementById('fm_' + f.id);
+    if(rec && rec.mini){ if(img) img.src = rec.mini; } else faltan.push(f.id);
+  }
+  // Fotos tomadas con otro celular: se piden las miniaturas una vez y quedan guardadas
+  if(faltan.length && CONN.url){
+    try{
+      const minis = (await api('GET', null, 'action=minis&orden=' + encodeURIComponent(oid))).data || [];
+      for(const m of minis){
+        if(!m.mini || !faltan.includes(m.id)) continue;
+        try{ await idb.put({id: m.id, orden_id: oid, mini: m.mini}); }catch(e){}
+        const img = document.getElementById('fm_' + m.id); if(img) img.src = m.mini;
+      }
+    }catch(e){}
+  }
+}
+let viendo = null;
+async function verFoto(id){
+  const f = byId('Fotos', id); if(!f) return;
+  viendo = id;
+  const img = $('#vimg'), info = $('#vinfo'), dr = $('#vdrive');
+  $('#visor').classList.remove('zoom'); $('#visor').classList.add('on');
+  img.removeAttribute('src');
+  info.textContent = fdate(f.creado) + (esPend(id) ? ' · por subir' : '');
+  dr.style.display = f.url ? '' : 'none';
+  dr.onclick = e => { e.preventDefault(); abrirFuera(f.url); };
+  let rec = null; try{ rec = await idb.get(id); }catch(e){}
+  if(viendo !== id) return;
+  if(rec && rec.mini) img.src = rec.mini;
+  if(rec && rec.full){ img.src = rec.full; return; }
+  if(!CONN.url || !f.archivo_id) return;
+  info.textContent = fdate(f.creado) + ' · cargando…';
+  try{
+    const data = (await api('GET', null, 'action=foto&id=' + encodeURIComponent(id))).data;
+    if(viendo === id){ img.src = data; info.textContent = fdate(f.creado) + ' · toca la foto para ampliar'; }
+  }catch(e){ if(viendo === id) info.textContent = fdate(f.creado) + ' · ' + errMsg(e); }
+}
+function cerrarVisor(){ viendo = null; const v = $('#visor'); if(v){ v.classList.remove('on'); $('#vimg').removeAttribute('src'); } }
+// Quita la foto de este celular y devuelve la operación para borrarla en Drive (si ya había subido)
+function opsBorrarFoto(id){
+  const pend = esPend(id);
+  PENDF = PENDF.filter(m => m.id !== id);
+  idb.del(id).catch(() => {});
+  if(pend){ S.Fotos = S.Fotos.filter(f => f.id !== id); return []; }
+  return [{op:'delete', sheet:'Fotos', id}];
+}
+function borrarFoto(){
+  const id = viendo; if(!id || !confirm('¿Eliminar esta foto?')) return;
+  commit(opsBorrarFoto(id));
+  cerrarVisor(); renderFotos(); toast('Foto eliminada');
 }
 
 /* ================= Vistas: Vehículos ================= */
@@ -698,7 +868,8 @@ function vAjustes(){
     <div class="card">
       <div class="btns"><button class="btn sec" onclick="exportar()">Descargar respaldo</button><button class="btn sec" onclick="$('#imp').click()">Restaurar respaldo</button></div>
       <input id="imp" type="file" accept=".json,application/json" style="display:none" onchange="importar(this.files[0])">
-      <p class="muted small">${S.Ordenes.length} órdenes · ${S.Vehiculos.length} vehículos · ${S.Clientes.length} clientes · ${S.Pagos.length} pagos</p>
+      <p class="muted small">${S.Ordenes.length} órdenes · ${S.Vehiculos.length} vehículos · ${S.Clientes.length} clientes · ${S.Pagos.length} pagos · ${S.Fotos.length} fotos</p>
+      <p class="muted small">El respaldo no incluye las fotos: esas quedan en Google Drive.</p>
     </div>`;
 }
 function guardarCfg(){
